@@ -7,6 +7,73 @@
   align-items: start;
 }
 
+.appeal-page.stack {
+  gap: 4px;
+}
+
+.appeal-page > .page-header {
+  margin-bottom: 0;
+}
+
+.appeal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.appeal-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.combo {
+  position: relative;
+}
+
+.combo__list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.combo__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.combo__meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.combo__option:hover {
+  background: #f8fafc;
+}
+
 button.tab {
   background: none;
   border-top: none;

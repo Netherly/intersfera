@@ -1,0 +1,1 @@
+ALTER TABLE "office_blobs" ADD COLUMN "sha256" TEXT NOT NULL DEFAULT '';

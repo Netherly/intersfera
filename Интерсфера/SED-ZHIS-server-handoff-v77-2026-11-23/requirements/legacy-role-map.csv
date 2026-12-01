@@ -1,0 +1,7 @@
+﻿Код демо;Код сервера;Правило
+hristenko;techclerk;"Вложенный ТО использует прежний код; это та же должность"
+techclerk;techclerk;Общая оболочка
+resident_emelyanova;resident_1;Фамилия не переносится в постоянный код прав
+resident_kachkalda;resident_2;Фамилия не переносится в постоянный код прав
+kashuba;readiness_engineer;В серверных связях использовать ID должности
+substitute;legal_substitute;Нужны период и перечень переданных дел

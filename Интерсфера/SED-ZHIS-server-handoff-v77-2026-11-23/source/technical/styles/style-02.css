@@ -1,0 +1,6 @@
+
+.mr-status{font-weight:600}.mr-ok{background:#e4f5e8;color:#21633c}.mr-deny{background:#fae4e4;color:#8d2525}.mr-revise{background:#fff1d9;color:#784b0c}.mr-progress{background:#e9edff;color:#304891}.mr-pending{background:#eef2ef;color:#34554a}
+.mr-lastcomment{max-width:310px;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.4;margin-top:6px;color:#52685d}
+.mr-decision-note{border-left:4px solid #326d52;background:#eff6f1;padding:12px 14px;margin:14px 0;border-radius:0 8px 8px 0}.mr-decision-note p{margin:7px 0 0;white-space:pre-wrap}
+.mr-history{border-left:3px solid #cbdcd1;padding:7px 12px;margin:10px 0;background:#f8faf8}.mr-history p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mr-actions{display:flex;gap:6px;flex-wrap:wrap}.mr-actions button{padding:7px 10px;font-size:13px}

@@ -39,17 +39,32 @@ model User {
   password_hash String
   role          Role     @default(user)
   role_id       Int?
-  is_active     Boolean  @default(true)
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  departments   String[] @default([])
+  is_active          Boolean   @default(true)
+  email              String    @default("")
+  position           String    @default("")
+  requested_position String    @default("")
+  access_status      String    @default("active")
+  session_version    Int       @default(1)
+  staff_number       String    @default("")
+  password_set       Boolean   @default(true)
+  block_reason       String    @default("")
+  blocked_at         DateTime?
+  dismissed_at       DateTime?
+  approved_at        DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
 
   role_ref         AppRole?      @relation(fields: [role_id], references: [id])
   assigned_appeals Appeal[]      @relation("AppealAssignee")
   created_appeals  Appeal[]      @relation("AppealCreator")
   uploaded_files   AppealFile[]
   appeal_events    AppealEvent[]
+  audit_events     AuditEvent[]
   checked_appeals  Appeal[]      @relation("AppealChecker")
 
+  @@index([position])
+  @@index([access_status])
   @@map("users")
 }
 
@@ -86,6 +101,7 @@ model Appeal {
   reply_checked_at      DateTime?
   reply_checked_by_id   Int?
   status                String    @default("Новое")
+  direction             String    @default("incoming")
   assignee_id      Int?
   created_by_id    Int
   created_at       DateTime @default(now())
@@ -98,11 +114,23 @@ model Appeal {
   events     AppealEvent[]
 
   @@index([status])
+  @@index([direction])
   @@index([assignee_id])
   @@index([appeal_date])
   @@index([category])
   @@index([sender_type])
   @@map("appeals")
+}
+
+// Короткое имя организации, которой компания пишет сама.
+model Addressee {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  email      String   @default("")
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+
+  @@map("addressees")
 }
 
 // База, на которую опирается подготовка ответа.
@@ -143,6 +171,24 @@ model AppealFile {
   @@map("appeal_files")
 }
 
+// Действия вне карточек: пользователи, роли, справочники, базы.
+// title хранит имя записи на момент действия, чтобы история читалась и после удаления.
+model AuditEvent {
+  id         Int      @id @default(autoincrement())
+  user_id    Int?
+  entity     String
+  entity_id  Int?
+  action     String
+  title      String   @default("")
+  payload    Json?
+  created_at DateTime @default(now())
+
+  user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([created_at])
+  @@map("audit_events")
+}
+
 model AppealEvent {
   id         Int      @id @default(autoincrement())
   appeal_id  Int
@@ -156,4 +202,58 @@ model AppealEvent {
 
   @@index([appeal_id, created_at])
   @@map("appeal_events")
+}
+
+// Одна строка на всю организацию: аварийная остановка СЭД.
+model PlatformControl {
+  id                          Int       @id
+  emergency_active            Boolean   @default(false)
+  emergency_authority         String    @default("")
+  emergency_reason            String    @default("")
+  emergency_started_at        DateTime?
+  emergency_started_by_id     Int?
+  emergency_started_by_name   String    @default("")
+  emergency_revoked           Int       @default(0)
+  emergency_restored_at       DateTime?
+
+  @@map("platform_control")
+}
+
+// Справочник должностей. На одной должности может быть несколько действующих сотрудников.
+model Position {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  title       String
+  workplace   String
+  role_name   String
+  departments String[] @default([])
+  is_system   Boolean  @default(false)
+  is_active   Boolean  @default(true)
+  sort_order  Int      @default(0)
+  created_at  DateTime @default(now())
+
+  @@map("positions")
+}
+
+// Журнал делопроизводства: один снимок на организацию и файлы к карточкам.
+model OfficeSnapshot {
+  id         Int      @id
+  rev        Int      @default(0)
+  payload    Json
+  updated_at DateTime @updatedAt
+
+  @@map("office_snapshot")
+}
+
+model OfficeBlob {
+  id         String   @id
+  name       String
+  mime       String   @default("")
+  size       Int
+  path       String
+  sha256     String   @default("")
+  user_id    Int
+  created_at DateTime @default(now())
+
+  @@map("office_blobs")
 }

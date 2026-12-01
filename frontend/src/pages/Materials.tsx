@@ -117,7 +117,7 @@ export function Materials() {
 
       <div className="text-muted" style={{ marginBottom: 16 }}>
         {kind === 'norm'
-          ? 'Сейчас загружен перечень названий и указанных заказчиком статей. Пока полный текст не вставлен, при подготовке ответа можно опираться только на название и эти статьи, без цитат из документа.'
+          ? 'Полный текст акта — опора для ответа, если он внесён. Пока текста нет, остаются название и указанные статьи. Ответ может опираться и на другие действующие законы, когда они нужны по сути дела.'
           : kind === 'example'
             ? 'Исходящие письма из папки примеров. Этот текст можно брать за образец ответа.'
             : 'Короткие абзацы, которые можно вставлять в ответ. Пока раздел пустой.'}
@@ -139,12 +139,18 @@ export function Materials() {
             <tr key={row.id}>
               <td>{row.title}</td>
               <td>{row.citation}</td>
-              <td>{row.body.trim() ? <span className="badge badge--green">Есть текст</span> : <span className="badge badge--gray">Только название</span>}</td>
+              <td>
+                {row.body.trim() ? (
+                  <span className="badge badge--green badge--text">Есть текст</span>
+                ) : (
+                  <span className="badge badge--gray badge--text">Только название</span>
+                )}
+              </td>
               <td>
                 {row.is_active ? (
-                  <span className="badge badge--green">Активна</span>
+                  <span className="badge badge--green badge--status">Активна</span>
                 ) : (
-                  <span className="badge badge--gray">Отключена</span>
+                  <span className="badge badge--gray badge--status">Отключена</span>
                 )}
               </td>
               {canEdit && (

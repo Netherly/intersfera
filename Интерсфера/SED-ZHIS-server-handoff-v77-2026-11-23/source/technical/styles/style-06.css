@@ -1,0 +1,6 @@
+
+.v48-correction-info{background:#fff6e6;border:1px solid #cc9952;border-radius:8px;padding:12px;margin:12px 0;line-height:1.5}
+.v48-fine{font-size:13px;color:#52645b;line-height:1.45}.v48-danger{color:#8d2c19}
+.v48-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}.v48-modal{width:min(780px,95vw)}
+.v48-modal label{margin-top:13px}.v48-error{color:#8b2b1c;background:#fff0e9;padding:10px;border:1px solid #dc9f85;border-radius:7px;margin:12px 0}
+.v48-status{font-size:13px;font-weight:600;color:#7a3a20}.v48-row-action{white-space:nowrap}

@@ -1,0 +1,103 @@
+﻿Метод;Маршрут;Назначение;Право;Тело команды;Правило
+POST;/auth/register;Регистрация на рассмотрение;public;Registration;
+POST;/auth/login;Вход по личной записи;public;Login;
+POST;/auth/logout;Завершить сеанс;self;;
+GET;/auth/sessions;Сеансы текущего пользователя;self;;
+POST;/users/{id}/approve;Утвердить должности;access.users;GrantUser;
+POST;/users/{id}/block;Заблокировать все сеансы сотрудника;access.users;Reason;
+POST;/users/{id}/dismiss;Увольнение и передача задач;access.users;Reason;"Уволенный сотрудник не активируется после общего восстановления; историческое авторство сохраняется."
+POST;/access/emergency-stops;Приостановить доступ;access.pause;EmergencyStop;Owner останавливает director. Канал восстановления owner независим. Нельзя ограничиться скрытием меню.
+POST;/access/emergency-stops/{id}/resume;Снять остановку своей власти;access.resume;Reason;
+GET;/houses;Список с ограничением по правам;house.passport.read;;
+GET;/houses/{id};Карточка с учётом области доступа;house.passport.read;;
+GET;/correspondence;Список с ограничением по правам;office.read;;
+GET;/correspondence/{id};Карточка с учётом области доступа;office.read;;
+GET;/internal-requests;Список с ограничением по правам;requests.read;;
+GET;/internal-requests/{id};Карточка с учётом области доступа;requests.read;;
+GET;/work-orders;Список с ограничением по правам;orders.read;;
+GET;/work-orders/{id};Карточка с учётом области доступа;orders.read;;
+GET;/paid-requests;Список с ограничением по правам;paid.read;;
+GET;/paid-requests/{id};Карточка с учётом области доступа;paid.read;;
+GET;/legal/cases;Список с ограничением по правам;legal.case.read;;
+GET;/legal/cases/{id};Карточка с учётом области доступа;legal.case.read;;
+GET;/legal/contracts;Список с ограничением по правам;contract.read;;
+GET;/legal/contracts/{id};Карточка с учётом области доступа;contract.read;;
+GET;/legal/enforcements;Список с ограничением по правам;legal.case.read;;
+GET;/legal/enforcements/{id};Карточка с учётом области доступа;legal.case.read;;
+GET;/legal/powers;Список с ограничением по правам;legal.case.read;;
+GET;/legal/powers/{id};Карточка с учётом области доступа;legal.case.read;;
+GET;/accounting/debt-calculations;Список с ограничением по правам;calculation.read;;
+GET;/accounting/debt-calculations/{id};Карточка с учётом области доступа;calculation.read;;
+GET;/cleaning/workers;Список с ограничением по правам;cleaning.manage;;
+GET;/cleaning/workers/{id};Карточка с учётом области доступа;cleaning.manage;;
+GET;/cleaning/schedules;Список с ограничением по правам;cleaning.house.read;;
+GET;/cleaning/schedules/{id};Карточка с учётом области доступа;cleaning.house.read;;
+GET;/cleaning/issues;Список с ограничением по правам;cleaning.house.read;;
+GET;/cleaning/issues/{id};Карточка с учётом области доступа;cleaning.house.read;;
+GET;/readiness/cases;Список с ограничением по правам;readiness.read;;
+GET;/readiness/cases/{id};Карточка с учётом области доступа;readiness.read;;
+POST;/houses;Создать карточку;houses.manage;HousesCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/houses/{id};Изменить разрешённые поля проекта;houses.manage;HousesPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/correspondence;Создать карточку;office.register;CorrespondenceCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/correspondence/{id};Изменить разрешённые поля проекта;office.register;CorrespondencePatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/internal-requests;Создать карточку;requests.create;InternalRequestsCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/internal-requests/{id};Изменить разрешённые поля проекта;requests.create;InternalRequestsPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/work-orders;Создать карточку;orders.issue;WorkOrdersCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/work-orders/{id};Изменить разрешённые поля проекта;orders.issue;WorkOrdersPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/paid-requests;Создать карточку;paid.agree;PaidDraft;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/paid-requests/{id};Изменить разрешённые поля проекта;paid.agree;PaidRequestsPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/legal/cases;Создать карточку;legal.arb / legal.debt;LegalCasesCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/legal/cases/{id};Изменить разрешённые поля проекта;legal.arb / legal.debt;LegalCasesPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/legal/contracts;Создать карточку;legal.arb / readiness.manage;ContractsCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/legal/contracts/{id};Изменить разрешённые поля проекта;legal.arb / readiness.manage;ContractsPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/legal/enforcements;Создать карточку;legal.debt;EnforcementProceedingsCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/legal/enforcements/{id};Изменить разрешённые поля проекта;legal.debt;EnforcementProceedingsPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/legal/powers;Создать карточку;legal.arb;LegalPowersCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/legal/powers/{id};Изменить разрешённые поля проекта;legal.arb;LegalPowersPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/accounting/debt-calculations;Создать карточку;accounting.calculation;DebtCalculationsCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/accounting/debt-calculations/{id};Изменить разрешённые поля проекта;accounting.calculation;DebtCalculationsPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/cleaning/workers;Создать карточку;cleaning.manage;CleaningWorkersCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/cleaning/workers/{id};Изменить разрешённые поля проекта;cleaning.manage;CleaningWorkersPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/cleaning/schedules;Создать карточку;cleaning.manage;CleaningSchedulesCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/cleaning/schedules/{id};Изменить разрешённые поля проекта;cleaning.manage;CleaningSchedulesPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/cleaning/issues;Создать карточку;cleaning.manage / assigned-house;CleaningIssuesCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/cleaning/issues/{id};Изменить разрешённые поля проекта;cleaning.manage / assigned-house;CleaningIssuesPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/readiness/cases;Создать карточку;readiness.manage;ReadinessCasesCreate;Создание не означает утверждение отправку выдачу либо закрытие.
+PATCH;/readiness/cases/{id};Изменить разрешённые поля проекта;readiness.manage;ReadinessCasesPatch;"Изменение запрещено для зафиксированного состояния. Выданный наряд согласованную цену и подписанный документ изменяют через отдельную версию или дополнение; идентификаторы автора и статусы не принимаются из клиента."
+POST;/houses/{id}/assign;Закрепить специалиста за домом;house.assign;HouseAssignment;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/correspondence/{id}/assign;Назначить исполнителей;office.assign;AssignAppeal;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/correspondence/{id}/word-project;Передать проект ответа Word;office.respond;SubmitWord;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/correspondence/{id}/return;Вернуть проект с видимым заданием;office.prepare;Reason;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/correspondence/{id}/signed-response;Приложить подписанный скан;office.sign.scan;SignedResponse;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/correspondence/{id}/dispatch;Направить ответ выбранным способом;office.dispatch;Dispatch;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/internal-requests/{id}/responses;Передать ответ по запросу;requests.reply;RequestReply;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/internal-requests/{id}/accept;Принять ответ инициатором;requests.reply;;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/internal-requests/{id}/return;Вернуть ответ на доработку;requests.reply;Reason;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/work-orders/{id}/issue;Выдать наряд и фактические материалы;orders.issue;WorkIssue;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/work-orders/{id}/packets;Подготовить неизменяемую версию пакета;orders.issue;;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/work-orders/{id}/packet-issue;Отметить передачу пакета исполнителю;orders.issue;PacketIssue;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/work-orders/{id}/visits;Принять результат исполнителя;orders.intake;WorkVisit;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/work-visits/{id}/approve;Подтвердить итог и выполнить связанные проводки;orders.review;;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/work-visits/{id}/return;Вернуть итог с причиной;orders.review;Reason;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/paid-requests/{id}/agree;Зафиксировать согласие на стоимость;paid.agree;PaidAgreement;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/paid-requests/{id}/payments;Учесть оплату по документу;paid.payment.record;PaymentRecord;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/warehouses/{id}/receipts;Оформить приход документа с несколькими строками;stock.technical.write / stock.cleaning.write;Receipt;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/warehouses/{id}/movements;Выдача возврат либо расход;stock.technical.write / stock.cleaning.write;StockMovement;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/warehouses/{id}/corrections;Провести сторно с основанием;stock.technical.write / stock.cleaning.write;Correction;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/readiness/cases/{id}/submit;Зафиксировать сдачу точных версий документов;readiness.manage;ReadinessSubmission;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/readiness/cases/{id}/return;Зафиксировать замечания и срок исправления;readiness.manage;ReadinessReturn;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/readiness/cases/{id}/passport;Получить паспорт с файлом;readiness.manage;ReadinessPassport;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+POST;/readiness/cases/{id}/handover;Передать готовый комплект в ТО;readiness.manage;;"Изменение состояния и журнал пишутся атомарно; повтор команды с тем же ключом не создаёт новую запись."
+GET;/tasks;Личная очередь по должности;self;;
+GET;/dashboards/company;Общий пульт компании;company.overview;;
+GET;/dashboards/technical-clerk;Следующее действие делопроизводителя ТО;orders.issue;;
+GET;/dashboards/chief-engineer;Ожидают подтверждения проверены и закрыты;orders.review;;
+GET;/houses/{id}/passport;Паспорт дома с фильтрацией каждого документа;house.passport.read;;
+POST;/ads/imports;Проверить выгрузку АДС без проведения;ads.import;AdsImport;Предпросмотр ошибок и сопоставления. Импорт старее последнего не проводится. Внешняя АДС не меняется.
+POST;/ads/imports/{id}/commit;Провести проверенную выгрузку АДС;ads.import;ImportCommit;"Хеш файла и версия предпросмотра должны совпадать; фиксация пакета атомарна."
+POST;/accounting/debt-calculations/{id}/confirm;Подтвердить версию расчёта бухгалтером;accounting.calculation;;Подтверждение сохраняет точную редакцию расчёта и авторство бухгалтера.
+POST;/integrations/site-mail/import;Получить письма только выбранной папки;office.register;;"Folder allowlist, UIDVALIDITY плюс UID и Message-ID; повторный импорт не дублирует входящий."
+GET;/document-versions/{id}/content;Получить файл после проверки всей цепочки доступа;document.read;;
+POST;/files;Загрузить файл в карантин;authenticated;;
+GET;/health/live;Проверка процесса;health;;
+GET;/health/ready;Готовность БД и закрытого хранилища;health;;

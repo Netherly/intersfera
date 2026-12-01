@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { clearOfficeFiles } from '@/office/files';
 import { api } from './api';
 import { User } from '@/types';
 
@@ -8,6 +9,7 @@ interface AuthContextValue {
   login: (login: string, password: string) => Promise<void>;
   logout: () => void;
   hasPermission: (key: string) => boolean;
+  hasDepartment: (id: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -37,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
+    clearOfficeFiles();
     localStorage.removeItem('token');
     setUser(null);
   }
@@ -48,8 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user.permissions?.includes(key) ?? false;
   }
 
+  function hasDepartment(id: string): boolean {
+    if (!user) return false;
+    if (user.role === 'super_admin') return true;
+    return user.departments?.includes(id) ?? false;
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, hasPermission }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, hasPermission, hasDepartment }}>
       {children}
     </AuthContext.Provider>
   );

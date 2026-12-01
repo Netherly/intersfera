@@ -10,6 +10,7 @@ import { paginated, parsePagination } from '../lib/pagination.js';
 import { storedFilePath } from '../lib/upload.js';
 import { APPEAL_STATUSES, SENDER_TYPES, type CreateAppealInput, type FileKind, type ListAppealsInput, type UpdateAppealInput } from '../schemas/appeal.js';
 import { type AppealActor, canSeeAppeal, appealVisibilityWhere } from '../lib/appealAccess.js';
+import { resolveAddresseeName } from './addressees.js';
 import { canonicalCategory } from './categories.js';
 
 const userShort = { select: { id: true, full_name: true } } as const;
@@ -114,7 +115,7 @@ async function assertIncomingNumberAvailable(number: string, exceptId?: number) 
     },
     select: { id: true },
   });
-  if (existing) throw new AppError(409, 'Обращение с таким входящим номером уже есть');
+  if (existing) throw new AppError(409, 'Запись с таким номером уже есть');
 }
 
 async function assertActiveUser(id: number) {
@@ -127,7 +128,7 @@ async function assertActiveUser(id: number) {
 
 function rethrowNumberConflict(e: unknown): never {
   if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-    throw new AppError(409, 'Обращение с таким входящим номером уже есть');
+    throw new AppError(409, 'Запись с таким номером уже есть');
   }
   throw e;
 }
@@ -165,6 +166,7 @@ export async function listAppeals(query: ListAppealsInput, actor: AppealActor) {
   if (query.sender_type) filters.push({ sender_type: query.sender_type });
   if (query.unassigned) filters.push({ assignee_id: null });
   else if (query.assignee_id) filters.push({ assignee_id: query.assignee_id });
+  if (query.direction) filters.push({ direction: query.direction });
   const where: Prisma.AppealWhereInput = { AND: filters };
 
   const [items, total] = await Promise.all([
@@ -182,7 +184,9 @@ export async function listAppeals(query: ListAppealsInput, actor: AppealActor) {
         object_address: true,
         reply_deadline: true,
         category: true,
+        summary: true,
         status: true,
+        direction: true,
         assignee_id: true,
         assignee: userShort,
       },
@@ -203,10 +207,12 @@ export async function getAppeal(id: number, actor?: AppealActor) {
 
 export async function createAppeal(input: CreateAppealInput, userId: number) {
   await assertIncomingNumberAvailable(input.incoming_number);
+  const direction = input.direction ?? 'incoming';
   const category = await canonicalCategory(input.category ?? '');
   if (input.assignee_id) await assertActiveUser(input.assignee_id);
   const appealDate = parseDateOnly(input.appeal_date ?? todayUtc());
-  const sender = input.sender?.trim() ?? '';
+  const rawSender = input.sender?.trim() ?? '';
+  const sender = direction === 'outgoing' ? await resolveAddresseeName(rawSender) : rawSender;
 
   let createdId: number;
   try {
@@ -221,6 +227,10 @@ export async function createAppeal(input: CreateAppealInput, userId: number) {
         summary: input.summary ?? '',
         recognized_text: input.recognized_text ?? '',
         reply_email: input.reply_email?.trim() ?? '',
+        final_reply: direction === 'outgoing' ? input.final_reply ?? '' : '',
+        outgoing_number: direction === 'outgoing' ? input.incoming_number : '',
+        outgoing_date: direction === 'outgoing' ? appealDate : null,
+        direction,
         status: 'Новое',
         assignee_id: input.assignee_id ?? null,
         created_by_id: userId,
@@ -266,9 +276,16 @@ export async function updateAppeal(id: number, input: UpdateAppealInput, actor: 
   if (input.incoming_number !== undefined && input.incoming_number !== before.incoming_number) {
     await assertIncomingNumberAvailable(input.incoming_number, id);
     data.incoming_number = input.incoming_number;
+    if (before.direction === 'outgoing') data.outgoing_number = input.incoming_number;
   }
-  if (input.appeal_date !== undefined) data.appeal_date = parseDateOnly(input.appeal_date);
-  if (input.sender !== undefined) data.sender = input.sender.trim();
+  if (input.appeal_date !== undefined) {
+    data.appeal_date = parseDateOnly(input.appeal_date);
+    if (before.direction === 'outgoing') data.outgoing_date = parseDateOnly(input.appeal_date);
+  }
+  if (input.sender !== undefined) {
+    const trimmed = input.sender.trim();
+    data.sender = before.direction === 'outgoing' ? await resolveAddresseeName(trimmed) : trimmed;
+  }
   if (input.sender_type !== undefined) data.sender_type = input.sender_type;
   if (input.object_address !== undefined) data.object_address = input.object_address.trim();
   if (input.correspondent_number !== undefined) data.correspondent_number = input.correspondent_number.trim();

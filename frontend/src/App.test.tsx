@@ -15,7 +15,7 @@ describe('App', () => {
         </AuthProvider>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Интерсфера')).toBeInTheDocument();
+    expect(screen.getByText('СЭД ЖИС')).toBeInTheDocument();
     expect(screen.getByText('Войти')).toBeInTheDocument();
   });
 });

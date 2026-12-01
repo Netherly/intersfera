@@ -7,6 +7,15 @@ const prisma = new PrismaClient();
 
 const EMPLOYEE_PERMS = ['appeals.view', 'appeals.create', 'appeals.edit', 'materials.view'];
 
+const EXTRA_ROLES: { name: string; permissions: string[] }[] = [
+  { name: 'Юрист', permissions: ['legal.view'] },
+  { name: 'Бухгалтер', permissions: ['accounting.view'] },
+  { name: 'Техник', permissions: ['technical.view'] },
+  { name: 'Исполнитель', permissions: ['appeals.view'] },
+];
+
+const ADDRESSEES = ['Краснодарводоканал', 'Краснодаргоргаз'];
+
 // Перечень из «Нормативные и законодательные материалы». Повторы сведены в одну запись.
 // citation — статьи и пункты, которые заказчик явно указал. Полный текст не приложен.
 const NORMS: { title: string; citation: string }[] = [
@@ -57,6 +66,26 @@ async function main() {
   });
   console.log(`Роль "Сотрудник" готова (id=${employee.id}).`);
 
+  for (const role of EXTRA_ROLES) {
+    await prisma.appRole.upsert({
+      where: { name: role.name },
+      update: { permissions: role.permissions },
+      create: { name: role.name, permissions: role.permissions },
+    });
+  }
+  console.log(`Роли отделов: ${EXTRA_ROLES.length}.`);
+
+  const placed = await prisma.user.updateMany({
+    where: { role: 'user', departments: { isEmpty: true } },
+    data: { departments: ['appeals'] },
+  });
+  if (placed.count) console.log(`Отдел обращений назначен пользователям: ${placed.count}`);
+
+  for (const name of ADDRESSEES) {
+    await prisma.addressee.upsert({ where: { name }, update: {}, create: { name } });
+  }
+  console.log(`Адресаты: ${ADDRESSEES.length}.`);
+
   const assigned = await prisma.user.updateMany({
     where: { role: 'user', role_id: null },
     data: { role_id: employee.id },
@@ -86,6 +115,23 @@ async function main() {
   }
   console.log(`Примеры ответов: ${EXAMPLE_LETTERS.length}.`);
 
+  const executor = await prisma.appRole.findUnique({ where: { name: 'Исполнитель' } });
+  const password_hash = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD ?? 'admin', 10);
+  const staff = [
+    { login: 'clerk', full_name: 'Делопроизводитель', role_id: employee.id, departments: ['appeals'] },
+    ...(executor
+      ? [{ login: 'executor', full_name: 'Исполнитель', role_id: executor.id, departments: ['appeals'] }]
+      : []),
+  ];
+  for (const person of staff) {
+    const found = await prisma.user.findUnique({ where: { login: person.login } });
+    if (found) continue;
+    await prisma.user.create({
+      data: { ...person, password_hash, role: 'user' },
+    });
+    console.log(`Создан вход для рабочего места: ${person.login}`);
+  }
+
   const login = process.env.SEED_ADMIN_LOGIN ?? 'admin';
   const existing = await prisma.user.findUnique({ where: { login } });
   if (existing) {
@@ -93,9 +139,7 @@ async function main() {
     return;
   }
 
-  const password = process.env.SEED_ADMIN_PASSWORD ?? 'admin';
   const name = process.env.SEED_ADMIN_NAME ?? 'Администратор';
-  const password_hash = await bcrypt.hash(password, 10);
   await prisma.user.create({
     data: { full_name: name, login, password_hash, role: 'super_admin' },
   });

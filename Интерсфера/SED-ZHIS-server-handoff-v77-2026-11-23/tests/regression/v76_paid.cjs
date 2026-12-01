@@ -1,0 +1,27 @@
+const fs = require('fs'), vm = require('vm'), assert = require('assert/strict');
+const ctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(__dirname+'/../../source/technical/scripts/script-32.js','utf8').split('// Compact presentation')[0],ctx);
+const tests=[];
+function test(name, fn) { fn(); tests.push(name); }
+const req=()=>({id:1,lines:[],payments:[],history:[]});
+const order=(stage='inwork',id=10)=>({id,type:'order',paidRequestId:1,stage,visits:[]});
+test('Unpriced request has no monetary balance',()=>{const f=ctx.v76PaidFacts(req());assert.equal(f.remaining,null);assert.equal(f.finished,false);assert.equal(ctx.v76PaidNext(req()),'calculation')});
+test('Closed converted order still requires agreement, never another order',()=>{const r={...req(),conversion:{work:'Часть'},orderId:10};assert.equal(ctx.v76PaidNext(r,[order('closed')]),'calculation');assert.equal(ctx.v76PaidFacts(r,[order('closed')]).complete,true)});
+test('Agreed request without order asks for one',()=>{assert.equal(ctx.v76PaidNext({...req(),agreed:{total:1000}}),'create')});
+test('Agreement does not count as payment or completion',()=>{const f=ctx.v76PaidFacts({...req(),agreed:{total:1000}});assert.equal(f.remaining,1000);assert.equal(f.complete,false);assert.equal(f.finished,false)});
+test('Paid prepayment does not finish work or skip issue',()=>{const r={...req(),agreed:{total:1000},payments:[{sum:1000}]};assert.equal(ctx.v76PaidNext(r,[order('draft')]),'issue');assert.equal(ctx.v76PaidFacts(r,[order('draft')]).finished,false)});
+test('Partial payment uses cents',()=>{const f=ctx.v76PaidFacts({...req(),agreed:{total:1000.10},payments:[{sum:400.05},{sum:0.05}]});assert.equal(f.remaining,600);assert.equal(f.paid,400.1)});
+test('Work completion without payment points to payment',()=>{assert.equal(ctx.v76PaidNext({...req(),agreed:{total:1000}},[order('closed')]),'payment')});
+test('Only closed work and full payment complete request',()=>{const r={...req(),agreed:{total:1000},payments:[{sum:400},{sum:600}]};assert.equal(ctx.v76PaidNext(r,[order('closed')]),'finished');assert.equal(ctx.v76PaidFacts(r,[order('closed')]).finished,true)});
+test('Engineer review takes priority over ordinary execution',()=>{const o=order();o.visits=[{id:1,status:'submitted'}];assert.equal(ctx.v76PaidNext({...req(),agreed:{total:1000}},[o]),'review')});
+test('Completed stage still requires review',()=>{assert.equal(ctx.v76PaidNext({...req(),agreed:{total:1000}},[order('completed')]),'review')});
+test('Any open linked order prevents request completion',()=>{const r={...req(),agreed:{total:1000},payments:[{sum:1000}]},os=[order('closed'),order('inwork',11)];assert.equal(ctx.v76PaidFacts(r,os).complete,false);assert.equal(ctx.v76PaidFacts(r,os).nextOrder.id,11);assert.equal(ctx.v76PaidNext(r,os),'execution')});
+test('Review on a later linked order is selected',()=>{const os=[order('draft'),order('inwork',11)];os[1].visits=[{status:'submitted'}];assert.equal(ctx.v76PaidFacts({...req(),agreed:{total:1000}},os).nextOrder.id,11)});
+test('Converted scope does not pull unrelated orders by ADS number',()=>{const r={...req(),conversion:{},orderId:10,adsRequestId:'100'};const a={id:10,type:'order',stage:'closed',request_id:'100'},b={id:11,type:'order',stage:'inwork',request_id:'100'};assert.equal(ctx.v76PaidFacts(r,[a,b]).orders.length,1)});
+test('Explicit primary order supports legacy records without backlink',()=>{assert.equal(ctx.v76PaidFacts({...req(),orderId:'10'},[{id:10,type:'order',stage:'closed'}]).complete,true)});
+test('Missing explicit order blocks duplicate creation',()=>{assert.equal(ctx.v76PaidNext({...req(),orderId:10,agreed:{total:1000}},[]),'missing')});
+test('Payments cannot mark unpriced request settled',()=>{const f=ctx.v76PaidFacts({...req(),payments:[{sum:1000}]},[order('closed')]);assert.equal(f.settled,false);assert.equal(f.finished,false)});
+test('Reference duplicates ignore case and repeated whitespace',()=>{assert.equal(ctx.v76PaymentRef('  ДЕМО  №  76-А '),ctx.v76PaymentRef('демо № 76-а'))});
+test('Status calculation does not mutate order, material or payment data',()=>{const r={...req(),agreed:{total:1000},payments:[{sum:400}]},os=[order()];const before=JSON.stringify([r,os]);ctx.v76PaidNext(r,os);assert.equal(JSON.stringify([r,os]),before)});
+fs.writeFileSync(__dirname+'/../../build/test-results/v76-paid.json',JSON.stringify({passed:tests.length,checks:tests},null,2));
+console.log('PASS: '+tests.length+' paid-request checks');

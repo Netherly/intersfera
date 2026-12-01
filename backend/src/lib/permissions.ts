@@ -26,6 +26,18 @@ export const PERMISSION_CATALOG: PermissionGroup[] = [
       { key: 'materials.edit', label: 'Редактирование' },
     ],
   },
+  {
+    group: 'Юристы',
+    items: [{ key: 'legal.view', label: 'Просмотр' }],
+  },
+  {
+    group: 'Бухгалтерия',
+    items: [{ key: 'accounting.view', label: 'Просмотр' }],
+  },
+  {
+    group: 'Техники',
+    items: [{ key: 'technical.view', label: 'Просмотр' }],
+  },
 ];
 
 export const ALL_PERMISSION_KEYS: string[] = PERMISSION_CATALOG.flatMap((g) =>

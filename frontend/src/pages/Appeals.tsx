@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { APPEAL_STATUSES, SENDER_TYPES, todayInput } from '@/lib/appeal';
 import { formatDate, getApiError } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
+import { workplaceOf } from '@/lib/workplace';
 import { useBusy } from '@/lib/useBusy';
 import { CategoryField } from '@/components/CategoryField';
 import { Modal } from '@/components/Modal';
@@ -57,6 +58,8 @@ export function Appeals() {
     users: [],
   });
   const [searchParams] = useSearchParams();
+  const mineOnly = workplaceOf(user) === 'executor' || searchParams.get('scope') === 'mine';
+  const direction = mineOnly ? 'incoming' : searchParams.get('direction') === 'outgoing' ? 'outgoing' : 'incoming';
   const statusFromUrl = searchParams.get('status') ?? '';
   const unassignedFromUrl = searchParams.get('unassigned') === '1';
   const [q, setQ] = useState('');
@@ -77,12 +80,13 @@ export function Appeals() {
   const load = useCallback(async () => {
     setError('');
     try {
-      const params: Record<string, string | number> = { page, pageSize: 20 };
+      const params: Record<string, string | number> = { page, pageSize: 20, direction };
       if (q) params.q = q;
       if (status) params.status = status;
       if (senderType) params.sender_type = senderType;
       if (category) params.category = category;
-      if (assignee === 'none') params.unassigned = '1';
+      if (mineOnly && user) params.assignee_id = user.id;
+      else if (assignee === 'none') params.unassigned = '1';
       else if (assignee === 'me' && user) params.assignee_id = user.id;
       else if (assignee) params.assignee_id = Number(assignee);
 
@@ -99,7 +103,7 @@ export function Appeals() {
     } finally {
       setLoaded(true);
     }
-  }, [q, status, senderType, category, assignee, page, user]);
+  }, [q, status, senderType, category, assignee, page, user, direction, mineOnly]);
 
   useEffect(() => {
     setStatus(statusFromUrl);
@@ -117,7 +121,8 @@ export function Appeals() {
     if (fromMail) {
       next.sender = fromMail.from.slice(0, 300);
       next.summary = fromMail.subject.slice(0, 2000);
-      next.recognized_text = fromMail.text;
+      const files = (fromMail.attachments ?? []).map((file) => file.filename).join(', ');
+      next.recognized_text = files ? `${fromMail.text}\n\nВложения: ${files}`.trim() : fromMail.text;
       next.reply_email = fromMail.email.slice(0, 200);
       next.mail_uid = fromMail.uid;
       next.mail_uid_validity = fromMail.uid_validity;
@@ -128,9 +133,11 @@ export function Appeals() {
   }
 
   useEffect(() => {
-    const mail = (location.state as { mail?: MailDraft } | null)?.mail;
-    if (!mail || !canCreate) return;
-    openCreate(mail);
+    const state = location.state as { mail?: MailDraft; create?: boolean } | null;
+    if (!canCreate) return;
+    if (state?.mail) openCreate(state.mail);
+    else if (state?.create) openCreate();
+    else return;
     navigate('/appeals', { replace: true, state: null });
     // Карточка из письма открывается один раз на переход.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,10 +179,13 @@ export function Appeals() {
   return (
     <div className="page-fill">
       <div className="page-header">
-        <h1 className="page-title" style={{ marginBottom: 0 }}>
-          Реестр обращений
-        </h1>
-        {canCreate && (
+        <div>
+          <div className="page-eyebrow">Делопроизводство</div>
+          <h1 className="page-title" style={{ marginBottom: 0 }}>
+            {mineOnly ? 'Мои обращения' : direction === 'outgoing' ? 'Исходящие документы' : 'Входящие документы'}
+          </h1>
+        </div>
+        {canCreate && direction === 'incoming' && (
           <button className="btn btn--primary" onClick={() => openCreate()}>
             Новое обращение
           </button>
@@ -185,7 +195,7 @@ export function Appeals() {
       <div className="toolbar">
         <input
           className="input"
-          placeholder="Номер, отправитель или адрес"
+          placeholder={direction === 'outgoing' ? 'Номер или адресат' : 'Номер, отправитель или адрес'}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -207,6 +217,7 @@ export function Appeals() {
             </option>
           ))}
         </select>
+        {direction === 'incoming' && (
         <select
           className="select"
           value={senderType}
@@ -222,6 +233,7 @@ export function Appeals() {
             </option>
           ))}
         </select>
+        )}
         <select
           className="select"
           value={category}
@@ -268,13 +280,13 @@ export function Appeals() {
           <table className="table">
             <thead>
               <tr>
-                <th>Входящий номер</th>
+                <th>{direction === 'outgoing' ? 'Номер' : 'Входящий номер'}</th>
                 <th>Дата</th>
-                <th>Отправитель</th>
-                <th>Тип</th>
-                <th>Адрес</th>
+                <th>{direction === 'outgoing' ? 'Адресат' : 'Отправитель'}</th>
+                {direction === 'incoming' && <th>Тип</th>}
+                {direction === 'incoming' && <th>Адрес</th>}
                 <th>Категория</th>
-                <th>Срок</th>
+                {direction === 'incoming' && <th>Срок</th>}
                 <th>Статус</th>
                 <th>Ответственный</th>
               </tr>
@@ -285,10 +297,10 @@ export function Appeals() {
                   <td>{item.incoming_number}</td>
                   <td>{formatDate(item.appeal_date)}</td>
                   <td>{item.sender}</td>
-                  <td>{item.sender_type}</td>
-                  <td>{item.object_address}</td>
+                  {direction === 'incoming' && <td>{item.sender_type}</td>}
+                  {direction === 'incoming' && <td>{item.object_address}</td>}
                   <td>{item.category}</td>
-                  <td>{item.reply_deadline ? formatDate(item.reply_deadline) : ''}</td>
+                  {direction === 'incoming' && <td>{item.reply_deadline ? formatDate(item.reply_deadline) : ''}</td>}
                   <td>
                     <StatusBadge status={item.status} />
                   </td>
@@ -297,8 +309,8 @@ export function Appeals() {
               ))}
               {items.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="text-muted">
-                    Обращений пока нет
+                  <td colSpan={direction === 'outgoing' ? 6 : 9} className="text-muted">
+                    {direction === 'outgoing' ? 'Исходящих писем пока нет' : 'Обращений пока нет'}
                   </td>
                 </tr>
               )}
@@ -309,7 +321,7 @@ export function Appeals() {
 
       <Pagination page={page} totalPages={totalPages} total={total} onChange={setPage} />
 
-      <Modal open={showCreate} title="Новое обращение" width={draft.mail_uid ? 640 : 480} onClose={() => setShowCreate(false)}>
+      <Modal open={showCreate} title="Новое обращение" width={draft.mail_uid != null ? 640 : 480} onClose={() => setShowCreate(false)}>
         <form onSubmit={onCreate}>
           {createError && <div className="form-error">{createError}</div>}
           <div className="field">

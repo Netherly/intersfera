@@ -1,0 +1,13 @@
+{
+  "release": "server-handoff-v77",
+  "date": "2026-11-23",
+  "customer": "ООО «ЖилИнтерСфера»",
+  "status": "Sources and specification for server implementation; no backend implementation included",
+  "prototype_sha256": "f2a4e1c5e7a145c53b0480071dad38dad4852092cfd0220d544a9c14ea9d4b6f",
+  "demo_checks_passed": 180,
+  "server_acceptance_cases": 95,
+  "server_acceptance_executed": false,
+  "postgres_ddl_executed": false,
+  "documents_pages": 18,
+  "integrity": "SHA256SUMS covers all payload files and this release-manifest; SHA256SUMS itself is excluded"
+}

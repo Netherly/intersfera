@@ -26,10 +26,14 @@ const optionalDate = z.union([dateOnly, z.null()]);
 const longText = z.string().max(100_000);
 const senderType = z.union([z.enum(SENDER_TYPES), z.literal('')]);
 
+export const APPEAL_DIRECTIONS = ['incoming', 'outgoing'] as const;
+
 export const createAppealSchema = z.object({
-  incoming_number: z.string().trim().min(1, 'Укажите входящий номер').max(64),
+  incoming_number: z.string().trim().min(1, 'Укажите номер').max(64),
   appeal_date: dateOnly.optional(),
+  direction: z.enum(APPEAL_DIRECTIONS).optional(),
   sender: z.string().trim().max(300).optional(),
+  final_reply: longText.optional(),
   sender_type: senderType.optional(),
   object_address: z.string().trim().max(300).optional(),
   category: z.string().trim().max(200).optional(),
@@ -80,6 +84,7 @@ export const listAppealsSchema = z.object({
   sender_type: senderType.optional(),
   assignee_id: z.coerce.number().int().positive().optional(),
   unassigned: z.enum(['1', 'true']).optional(),
+  direction: z.enum(APPEAL_DIRECTIONS).optional(),
   page: z.coerce.number().optional(),
   pageSize: z.coerce.number().optional(),
 });

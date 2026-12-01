@@ -1,0 +1,41 @@
+﻿Действие;Базовые должности;Область;Ограничение
+company.overview;director;Разрешённые показатели и исходные карточки;Без обхода политики документа
+houses.manage;director secretary arb;Единый справочник;Распределение участков меняет только director
+house.assign;director;Закрепление домов;С историей даты и автора
+house.passport.read;director secretary arb debt engineer techclerk accountant resident_1 resident_2 cleaning readiness_engineer;Дом и разрешённые разделы;"Участки ограничены закреплёнными домами; запреты файлов сохраняются"
+office.register;secretary;Входящие и исходящие;Замещение только по явному делегированию
+office.assign;secretary;Исполнители и соисполнители;Срок проекта и срок ответа отдельно
+office.respond;director engineer techclerk arb debt accountant resident_1 resident_2 cleaning readiness_engineer;Назначенные обращения;"Word проект; чужие журналы недоступны"
+office.prepare;secretary;Оформление связанного ответа;"Адресат наследуется; канал можно изменить"
+office.sign.scan;secretary;Загрузка подписанного скана;"Подписанты director engineer readiness_engineer; это учёт бумажной подписи"
+office.dispatch;secretary;Официальная почта и ручное закрытие;Ошибки направления остаются на контроле
+requests.create;director engineer techclerk secretary arb debt accountant resident_1 resident_2 cleaning readiness_engineer legal_substitute;Любой допустимый адресат;Без открытия полного модуля получателя
+requests.reply;director engineer techclerk secretary arb debt accountant resident_1 resident_2 cleaning readiness_engineer legal_substitute;Запросы своего участия;Только разрешённые переданные документы
+ads.import;techclerk engineer;Входящая выгрузка АДС;Внешнюю АДС не изменять
+orders.issue;techclerk;Наряды и пакеты;Заместитель получает отдельное полномочие с передачей склада при необходимости
+orders.intake;techclerk;Возврат исполнителя;Факт результата плюс бумажный акт плюс фактические материалы
+orders.review;engineer;Итог выезда;"Подтверждение или возврат с причиной; без второго наряда"
+paid.agree;techclerk engineer;Согласие заказчика;Граница ответственности и основание согласия обязательны
+paid.payment.record;techclerk engineer;Документ об оплате;"Не банковское подтверждение; остаток и дубли контролируются"
+stock.technical.write;techclerk;Склад ТО;Отдельное полномочие заместителю
+stock.cleaning.write;cleaning;Склад клининга;Нет воздействия на склад ТО
+stock.review;engineer;Подтверждение расхода ТО при проверке результата;"Руководитель контролирует показатели; операционные полномочия отдельно от просмотра"
+legal.arb;arb;Арбитражные дела и свои документы;Заместитель только по переданным делам
+legal.debt;debt;Дела по задолженности;Расчёт подтверждает бухгалтер
+accounting.calculation;accountant;Расчёты для юридической работы;Не полный бухгалтерский учёт
+cleaning.manage;cleaning;Сотрудники графики результаты и отчёты;Специалисты участка могут сообщать замечания по своим домам
+readiness.manage;readiness_engineer director;Подготовка дома и РСО;Не путать выполнение работ и получение паспорта
+document.policy;director secretary;Политики документов в своей области;Нельзя предоставлять более широкое право через копию или ZIP
+access.users;director owner;Назначение блокировка увольнение;Director не меняет и не блокирует owner
+access.pause;director owner;Остановка сеансов;"Owner включает director; director не снимает остановку owner"
+access.resume;director owner;Восстановление;"В пределах своей власти; dismissed не активируются; старые токены не оживают"
+office.read;director secretary engineer techclerk arb debt accountant resident_1 resident_2 cleaning readiness_engineer;Полные журналы только director и secretary;Остальные видят назначенные обращения и допустимые связанные ответы
+requests.read;director secretary engineer techclerk arb debt accountant resident_1 resident_2 cleaning readiness_engineer legal_substitute;Запросы участия либо контроль руководителя;Полное исходное дело и чужой модуль не открываются
+orders.read;director engineer techclerk;Технический отдел;Переданный отдельный материал по запросу не даёт доступ ко всему ТО
+paid.read;director engineer techclerk;Платные карточки ТО;Согласие и оплата изменяются отдельными правами
+legal.case.read;director arb debt legal_substitute;Своя специализация и действующее замещение;Внешние участники видят только предоставленный по запросу материал
+contract.read;director secretary arb debt readiness_engineer;Разрешённые договоры и версии;"Готовность видит только нужные дома и пакет РСО; ACL действует во всех путях"
+calculation.read;director accountant debt arb;Назначенное дело или подготовленный расчёт;Не открывает весь бухгалтерский контур
+cleaning.house.read;director cleaning resident_1 resident_2;Свои либо закреплённые дома;Реестр работников с телефонами доступен службе клининга и руководителю
+readiness.read;director readiness_engineer engineer techclerk secretary;Разрешённые сведения по подготовке;Изменения только ответственному инженеру и руководителю
+document.read;all_authenticated;Только после проверки документа версии дома и источника;"all_authenticated означает право на проверку; оно не разрешает любой документ"

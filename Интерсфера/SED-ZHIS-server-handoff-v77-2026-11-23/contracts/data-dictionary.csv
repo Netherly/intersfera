@@ -1,0 +1,693 @@
+﻿Таблица;Назначение;Поле;Тип;Обязательно;Внешняя связь;Примечание
+positions;Должности;id;uuid;Да;;Постоянный ID создаётся сервером
+positions;Должности;code;text;Да;;
+positions;Должности;title;text;Да;;
+positions;Должности;active;boolean;Да;;
+positions;Должности;created_at;timestamptz;Да;;
+positions;Должности;revision;integer;Да;;
+users;Личные учётные записи;id;uuid;Да;;Постоянный ID создаётся сервером
+users;Личные учётные записи;login;text;Да;;
+users;Личные учётные записи;full_name;text;Да;;
+users;Личные учётные записи;email;text;Нет;;
+users;Личные учётные записи;password_hash;text;Нет;;
+users;Личные учётные записи;status;text;Да;;
+users;Личные учётные записи;auth_version;integer;Да;;
+users;Личные учётные записи;created_at;timestamptz;Да;;
+users;Личные учётные записи;revision;integer;Да;;
+user_positions;Назначения на должности;id;uuid;Да;;Постоянный ID создаётся сервером
+user_positions;Назначения на должности;user_id;uuid;Да;users;
+user_positions;Назначения на должности;position_id;uuid;Да;positions;
+user_positions;Назначения на должности;valid_from;timestamptz;Да;;
+user_positions;Назначения на должности;valid_to;timestamptz;Нет;;
+user_positions;Назначения на должности;assigned_by;uuid;Да;users;
+user_positions;Назначения на должности;reason;text;Да;;
+user_positions;Назначения на должности;created_at;timestamptz;Да;;
+user_positions;Назначения на должности;revision;integer;Да;;
+devices;Устройства СЭД;id;uuid;Да;;Постоянный ID создаётся сервером
+devices;Устройства СЭД;user_id;uuid;Да;users;
+devices;Устройства СЭД;label;text;Да;;
+devices;Устройства СЭД;status;text;Да;;
+devices;Устройства СЭД;last_seen_at;timestamptz;Нет;;
+devices;Устройства СЭД;created_at;timestamptz;Да;;
+devices;Устройства СЭД;revision;integer;Да;;
+sessions;Сеансы;id;uuid;Да;;Постоянный ID создаётся сервером
+sessions;Сеансы;user_id;uuid;Да;users;
+sessions;Сеансы;device_id;uuid;Нет;devices;
+sessions;Сеансы;token_hash;text;Да;;
+sessions;Сеансы;auth_version;integer;Да;;
+sessions;Сеансы;expires_at;timestamptz;Да;;
+sessions;Сеансы;revoked_at;timestamptz;Нет;;
+sessions;Сеансы;created_at;timestamptz;Да;;
+sessions;Сеансы;revision;integer;Да;;
+delegations;Замещение;id;uuid;Да;;Постоянный ID создаётся сервером
+delegations;Замещение;from_position_id;uuid;Да;positions;
+delegations;Замещение;to_position_id;uuid;Да;positions;
+delegations;Замещение;valid_from;timestamptz;Да;;
+delegations;Замещение;valid_to;timestamptz;Да;;
+delegations;Замещение;permissions;jsonb;Да;;
+delegations;Замещение;scope;jsonb;Да;;
+delegations;Замещение;status;text;Да;;
+delegations;Замещение;approved_by;uuid;Да;users;
+delegations;Замещение;created_at;timestamptz;Да;;
+delegations;Замещение;revision;integer;Да;;
+access_stops;Аварийные остановки доступа;id;uuid;Да;;Постоянный ID создаётся сервером
+access_stops;Аварийные остановки доступа;authority_position_id;uuid;Да;positions;
+access_stops;Аварийные остановки доступа;reason;text;Да;;
+access_stops;Аварийные остановки доступа;started_by;uuid;Да;users;
+access_stops;Аварийные остановки доступа;started_at;timestamptz;Да;;
+access_stops;Аварийные остановки доступа;resumed_by;uuid;Нет;users;
+access_stops;Аварийные остановки доступа;resumed_at;timestamptz;Нет;;
+access_stops;Аварийные остановки доступа;scope;jsonb;Да;;
+access_stops;Аварийные остановки доступа;created_at;timestamptz;Да;;
+access_stops;Аварийные остановки доступа;revision;integer;Да;;
+audit_events;Журнал действий;id;uuid;Да;;Постоянный ID создаётся сервером
+audit_events;Журнал действий;actor_user_id;uuid;Нет;users;
+audit_events;Журнал действий;actor_position_id;uuid;Нет;positions;
+audit_events;Журнал действий;actor_snapshot;jsonb;Да;;
+audit_events;Журнал действий;event_type;text;Да;;
+audit_events;Журнал действий;entity_type;text;Да;;
+audit_events;Журнал действий;entity_id;uuid;Нет;;
+audit_events;Журнал действий;event_at;timestamptz;Да;;
+audit_events;Журнал действий;before_data;jsonb;Нет;;
+audit_events;Журнал действий;after_data;jsonb;Нет;;
+audit_events;Журнал действий;request_id;text;Да;;
+audit_events;Журнал действий;created_at;timestamptz;Да;;
+audit_events;Журнал действий;revision;integer;Да;;
+houses;Единый реестр домов;id;uuid;Да;;Постоянный ID создаётся сервером
+houses;Единый реестр домов;address;text;Да;;
+houses;Единый реестр домов;status;text;Да;;
+houses;Единый реестр домов;technical_attributes;jsonb;Да;;
+houses;Единый реестр домов;created_at;timestamptz;Да;;
+houses;Единый реестр домов;revision;integer;Да;;
+house_aliases;Варианты адреса дома;id;uuid;Да;;Постоянный ID создаётся сервером
+house_aliases;Варианты адреса дома;house_id;uuid;Да;houses;
+house_aliases;Варианты адреса дома;alias;text;Да;;
+house_aliases;Варианты адреса дома;normalized_alias;text;Да;;
+house_aliases;Варианты адреса дома;created_at;timestamptz;Да;;
+house_aliases;Варианты адреса дома;revision;integer;Да;;
+house_assignments;Закрепление домов;id;uuid;Да;;Постоянный ID создаётся сервером
+house_assignments;Закрепление домов;house_id;uuid;Да;houses;
+house_assignments;Закрепление домов;position_id;uuid;Да;positions;
+house_assignments;Закрепление домов;assignment_kind;text;Да;;
+house_assignments;Закрепление домов;valid_from;date;Да;;
+house_assignments;Закрепление домов;valid_to;date;Нет;;
+house_assignments;Закрепление домов;created_at;timestamptz;Да;;
+house_assignments;Закрепление домов;revision;integer;Да;;
+counterparties;Корреспонденты и контрагенты;id;uuid;Да;;Постоянный ID создаётся сервером
+counterparties;Корреспонденты и контрагенты;display_name;text;Да;;
+counterparties;Корреспонденты и контрагенты;category;text;Да;;
+counterparties;Корреспонденты и контрагенты;legal_name;text;Нет;;
+counterparties;Корреспонденты и контрагенты;contacts;jsonb;Да;;
+counterparties;Корреспонденты и контрагенты;active;boolean;Да;;
+counterparties;Корреспонденты и контрагенты;created_at;timestamptz;Да;;
+counterparties;Корреспонденты и контрагенты;revision;integer;Да;;
+document_kinds;Виды документов;id;uuid;Да;;Постоянный ID создаётся сервером
+document_kinds;Виды документов;code;text;Да;;
+document_kinds;Виды документов;title;text;Да;;
+document_kinds;Виды документов;custom;boolean;Да;;
+document_kinds;Виды документов;active;boolean;Да;;
+document_kinds;Виды документов;created_at;timestamptz;Да;;
+document_kinds;Виды документов;revision;integer;Да;;
+files;Файлы закрытого хранилища;id;uuid;Да;;Постоянный ID создаётся сервером
+files;Файлы закрытого хранилища;storage_key;text;Да;;
+files;Файлы закрытого хранилища;original_name;text;Да;;
+files;Файлы закрытого хранилища;mime_type;text;Да;;
+files;Файлы закрытого хранилища;size_bytes;bigint;Да;;
+files;Файлы закрытого хранилища;sha256;text;Да;;
+files;Файлы закрытого хранилища;scan_status;text;Да;;
+files;Файлы закрытого хранилища;uploaded_by;uuid;Да;users;
+files;Файлы закрытого хранилища;created_at;timestamptz;Да;;
+files;Файлы закрытого хранилища;revision;integer;Да;;
+documents;Единые карточки документов;id;uuid;Да;;Постоянный ID создаётся сервером
+documents;Единые карточки документов;module;text;Да;;
+documents;Единые карточки документов;kind;text;Да;;
+documents;Единые карточки документов;title;text;Да;;
+documents;Единые карточки документов;house_id;uuid;Нет;houses;
+documents;Единые карточки документов;confidentiality;text;Да;;
+documents;Единые карточки документов;current_version_id;uuid;Нет;document_versions;
+documents;Единые карточки документов;status;text;Да;;
+documents;Единые карточки документов;created_at;timestamptz;Да;;
+documents;Единые карточки документов;revision;integer;Да;;
+document_versions;Неизменяемые версии документов;id;uuid;Да;;Постоянный ID создаётся сервером
+document_versions;Неизменяемые версии документов;document_id;uuid;Да;documents;
+document_versions;Неизменяемые версии документов;version_no;integer;Да;;
+document_versions;Неизменяемые версии документов;file_id;uuid;Да;files;
+document_versions;Неизменяемые версии документов;created_by;uuid;Да;users;
+document_versions;Неизменяемые версии документов;signed;boolean;Да;;
+document_versions;Неизменяемые версии документов;metadata;jsonb;Да;;
+document_versions;Неизменяемые версии документов;created_at;timestamptz;Да;;
+document_versions;Неизменяемые версии документов;revision;integer;Да;;
+document_links;Ссылки документов из модулей;id;uuid;Да;;Постоянный ID создаётся сервером
+document_links;Ссылки документов из модулей;document_id;uuid;Да;documents;
+document_links;Ссылки документов из модулей;entity_type;text;Да;;
+document_links;Ссылки документов из модулей;entity_id;uuid;Да;;
+document_links;Ссылки документов из модулей;link_kind;text;Да;;
+document_links;Ссылки документов из модулей;created_at;timestamptz;Да;;
+document_links;Ссылки документов из модулей;revision;integer;Да;;
+document_policies;Политики доступа к документу;id;uuid;Да;;Постоянный ID создаётся сервером
+document_policies;Политики доступа к документу;document_id;uuid;Да;documents;
+document_policies;Политики доступа к документу;version_id;uuid;Нет;document_versions;
+document_policies;Политики доступа к документу;policy;jsonb;Да;;
+document_policies;Политики доступа к документу;changed_by;uuid;Да;users;
+document_policies;Политики доступа к документу;created_at;timestamptz;Да;;
+document_policies;Политики доступа к документу;revision;integer;Да;;
+document_derivations;Основания производных документов;id;uuid;Да;;Постоянный ID создаётся сервером
+document_derivations;Основания производных документов;parent_version_id;uuid;Да;document_versions;
+document_derivations;Основания производных документов;child_version_id;uuid;Да;document_versions;
+document_derivations;Основания производных документов;created_at;timestamptz;Да;;
+document_derivations;Основания производных документов;revision;integer;Да;;
+registration_counters;Счётчики регистрации;id;uuid;Да;;Постоянный ID создаётся сервером
+registration_counters;Счётчики регистрации;series;text;Да;;
+registration_counters;Счётчики регистрации;registration_year;integer;Да;;
+registration_counters;Счётчики регистрации;last_value;bigint;Да;;
+registration_counters;Счётчики регистрации;created_at;timestamptz;Да;;
+registration_counters;Счётчики регистрации;revision;integer;Да;;
+tasks;Очередь задач;id;uuid;Да;;Постоянный ID создаётся сервером
+tasks;Очередь задач;source_type;text;Да;;
+tasks;Очередь задач;source_id;uuid;Да;;
+tasks;Очередь задач;action_code;text;Да;;
+tasks;Очередь задач;assignee_position_id;uuid;Да;positions;
+tasks;Очередь задач;assigned_user_id;uuid;Нет;users;
+tasks;Очередь задач;due_at;timestamptz;Нет;;
+tasks;Очередь задач;status;text;Да;;
+tasks;Очередь задач;return_reason;text;Нет;;
+tasks;Очередь задач;created_at;timestamptz;Да;;
+tasks;Очередь задач;revision;integer;Да;;
+internal_requests;Внутренние запросы;id;uuid;Да;;Постоянный ID создаётся сервером
+internal_requests;Внутренние запросы;number;text;Да;;
+internal_requests;Внутренние запросы;sender_position_id;uuid;Да;positions;
+internal_requests;Внутренние запросы;recipient_position_id;uuid;Да;positions;
+internal_requests;Внутренние запросы;house_id;uuid;Нет;houses;
+internal_requests;Внутренние запросы;subject;text;Да;;
+internal_requests;Внутренние запросы;instruction;text;Да;;
+internal_requests;Внутренние запросы;due_at;timestamptz;Да;;
+internal_requests;Внутренние запросы;status;text;Да;;
+internal_requests;Внутренние запросы;source_reference;jsonb;Да;;
+internal_requests;Внутренние запросы;created_at;timestamptz;Да;;
+internal_requests;Внутренние запросы;revision;integer;Да;;
+request_responses;Ответы на внутренние запросы;id;uuid;Да;;Постоянный ID создаётся сервером
+request_responses;Ответы на внутренние запросы;request_id;uuid;Да;internal_requests;
+request_responses;Ответы на внутренние запросы;author_user_id;uuid;Да;users;
+request_responses;Ответы на внутренние запросы;version_id;uuid;Нет;document_versions;
+request_responses;Ответы на внутренние запросы;text;text;Да;;
+request_responses;Ответы на внутренние запросы;status;text;Да;;
+request_responses;Ответы на внутренние запросы;review_comment;text;Нет;;
+request_responses;Ответы на внутренние запросы;created_at;timestamptz;Да;;
+request_responses;Ответы на внутренние запросы;revision;integer;Да;;
+correspondence;Входящая и исходящая корреспонденция;id;uuid;Да;;Постоянный ID создаётся сервером
+correspondence;Входящая и исходящая корреспонденция;direction;text;Да;;
+correspondence;Входящая и исходящая корреспонденция;number;text;Да;;
+correspondence;Входящая и исходящая корреспонденция;registration_year;integer;Да;;
+correspondence;Входящая и исходящая корреспонденция;registered_on;date;Да;;
+correspondence;Входящая и исходящая корреспонденция;incoming_id;uuid;Нет;correspondence;
+correspondence;Входящая и исходящая корреспонденция;document_id;uuid;Да;documents;
+correspondence;Входящая и исходящая корреспонденция;counterparty_id;uuid;Да;counterparties;
+correspondence;Входящая и исходящая корреспонденция;kind_id;uuid;Да;document_kinds;
+correspondence;Входящая и исходящая корреспонденция;custom_kind;text;Нет;;
+correspondence;Входящая и исходящая корреспонденция;house_id;uuid;Нет;houses;
+correspondence;Входящая и исходящая корреспонденция;subject;text;Да;;
+correspondence;Входящая и исходящая корреспонденция;requires_answer;boolean;Да;;
+correspondence;Входящая и исходящая корреспонденция;initial_due;date;Нет;;
+correspondence;Входящая и исходящая корреспонденция;due;date;Нет;;
+correspondence;Входящая и исходящая корреспонденция;state;text;Да;;
+correspondence;Входящая и исходящая корреспонденция;reply_channel;text;Да;;
+correspondence;Входящая и исходящая корреспонденция;reply_address;jsonb;Да;;
+correspondence;Входящая и исходящая корреспонденция;created_at;timestamptz;Да;;
+correspondence;Входящая и исходящая корреспонденция;revision;integer;Да;;
+correspondence_assignments;Исполнители и соисполнители обращения;id;uuid;Да;;Постоянный ID создаётся сервером
+correspondence_assignments;Исполнители и соисполнители обращения;correspondence_id;uuid;Да;correspondence;
+correspondence_assignments;Исполнители и соисполнители обращения;position_id;uuid;Да;positions;
+correspondence_assignments;Исполнители и соисполнители обращения;primary_assignee;boolean;Да;;
+correspondence_assignments;Исполнители и соисполнители обращения;instruction;text;Да;;
+correspondence_assignments;Исполнители и соисполнители обращения;project_due;date;Нет;;
+correspondence_assignments;Исполнители и соисполнители обращения;created_at;timestamptz;Да;;
+correspondence_assignments;Исполнители и соисполнители обращения;revision;integer;Да;;
+response_projects;Проекты ответа Word;id;uuid;Да;;Постоянный ID создаётся сервером
+response_projects;Проекты ответа Word;incoming_id;uuid;Да;correspondence;
+response_projects;Проекты ответа Word;version_id;uuid;Да;document_versions;
+response_projects;Проекты ответа Word;author_user_id;uuid;Да;users;
+response_projects;Проекты ответа Word;status;text;Да;;
+response_projects;Проекты ответа Word;review_comment;text;Нет;;
+response_projects;Проекты ответа Word;reviewed_by;uuid;Нет;users;
+response_projects;Проекты ответа Word;created_at;timestamptz;Да;;
+response_projects;Проекты ответа Word;revision;integer;Да;;
+dispatches;Отправка ответа;id;uuid;Да;;Постоянный ID создаётся сервером
+dispatches;Отправка ответа;outgoing_id;uuid;Да;correspondence;
+dispatches;Отправка ответа;signed_version_id;uuid;Да;document_versions;
+dispatches;Отправка ответа;signer_position_id;uuid;Да;positions;
+dispatches;Отправка ответа;channel;text;Да;;
+dispatches;Отправка ответа;address_snapshot;jsonb;Да;;
+dispatches;Отправка ответа;state;text;Да;;
+dispatches;Отправка ответа;message_id;text;Нет;;
+dispatches;Отправка ответа;submitted_at;timestamptz;Нет;;
+dispatches;Отправка ответа;delivered_at;timestamptz;Нет;;
+dispatches;Отправка ответа;last_error;text;Нет;;
+dispatches;Отправка ответа;evidence;jsonb;Да;;
+dispatches;Отправка ответа;created_at;timestamptz;Да;;
+dispatches;Отправка ответа;revision;integer;Да;;
+mail_imports;Импорт писем выбранной папки;id;uuid;Да;;Постоянный ID создаётся сервером
+mail_imports;Импорт писем выбранной папки;mailbox_key;text;Да;;
+mail_imports;Импорт писем выбранной папки;folder;text;Да;;
+mail_imports;Импорт писем выбранной папки;uid_validity;text;Да;;
+mail_imports;Импорт писем выбранной папки;mail_uid;text;Да;;
+mail_imports;Импорт писем выбранной папки;message_id;text;Нет;;
+mail_imports;Импорт писем выбранной папки;content_hash;text;Да;;
+mail_imports;Импорт писем выбранной папки;incoming_id;uuid;Нет;correspondence;
+mail_imports;Импорт писем выбранной папки;state;text;Да;;
+mail_imports;Импорт писем выбранной папки;created_at;timestamptz;Да;;
+mail_imports;Импорт писем выбранной папки;revision;integer;Да;;
+outbox_jobs;Надёжные фоновые задания;id;uuid;Да;;Постоянный ID создаётся сервером
+outbox_jobs;Надёжные фоновые задания;kind;text;Да;;
+outbox_jobs;Надёжные фоновые задания;dedupe_key;text;Да;;
+outbox_jobs;Надёжные фоновые задания;payload;jsonb;Да;;
+outbox_jobs;Надёжные фоновые задания;state;text;Да;;
+outbox_jobs;Надёжные фоновые задания;attempts;integer;Да;;
+outbox_jobs;Надёжные фоновые задания;next_attempt_at;timestamptz;Нет;;
+outbox_jobs;Надёжные фоновые задания;last_error;text;Нет;;
+outbox_jobs;Надёжные фоновые задания;created_at;timestamptz;Да;;
+outbox_jobs;Надёжные фоновые задания;revision;integer;Да;;
+idempotency_records;Защита повторных команд;id;uuid;Да;;Постоянный ID создаётся сервером
+idempotency_records;Защита повторных команд;actor_user_id;uuid;Да;users;
+idempotency_records;Защита повторных команд;operation;text;Да;;
+idempotency_records;Защита повторных команд;key;text;Да;;
+idempotency_records;Защита повторных команд;request_hash;text;Да;;
+idempotency_records;Защита повторных команд;response;jsonb;Да;;
+idempotency_records;Защита повторных команд;expires_at;timestamptz;Да;;
+idempotency_records;Защита повторных команд;created_at;timestamptz;Да;;
+idempotency_records;Защита повторных команд;revision;integer;Да;;
+ads_imports;Пакеты импорта АДС;id;uuid;Да;;Постоянный ID создаётся сервером
+ads_imports;Пакеты импорта АДС;source;text;Да;;
+ads_imports;Пакеты импорта АДС;file_id;uuid;Да;files;
+ads_imports;Пакеты импорта АДС;source_timestamp;timestamptz;Да;;
+ads_imports;Пакеты импорта АДС;content_hash;text;Да;;
+ads_imports;Пакеты импорта АДС;state;text;Да;;
+ads_imports;Пакеты импорта АДС;diagnostics;jsonb;Да;;
+ads_imports;Пакеты импорта АДС;created_at;timestamptz;Да;;
+ads_imports;Пакеты импорта АДС;revision;integer;Да;;
+ads_requests;Заявки АДС;id;uuid;Да;;Постоянный ID создаётся сервером
+ads_requests;Заявки АДС;source;text;Да;;
+ads_requests;Заявки АДС;external_id;text;Да;;
+ads_requests;Заявки АДС;house_id;uuid;Нет;houses;
+ads_requests;Заявки АДС;address_snapshot;text;Да;;
+ads_requests;Заявки АДС;description;text;Да;;
+ads_requests;Заявки АДС;external_status;text;Да;;
+ads_requests;Заявки АДС;original_kind;text;Да;;
+ads_requests;Заявки АДС;local_kind;text;Да;;
+ads_requests;Заявки АДС;assigned_position_id;uuid;Нет;positions;
+ads_requests;Заявки АДС;due;date;Нет;;
+ads_requests;Заявки АДС;import_id;uuid;Да;ads_imports;
+ads_requests;Заявки АДС;created_at;timestamptz;Да;;
+ads_requests;Заявки АДС;revision;integer;Да;;
+work_orders;Заказ наряды;id;uuid;Да;;Постоянный ID создаётся сервером
+work_orders;Заказ наряды;number;text;Да;;
+work_orders;Заказ наряды;ads_request_id;uuid;Нет;ads_requests;
+work_orders;Заказ наряды;house_id;uuid;Да;houses;
+work_orders;Заказ наряды;document_id;uuid;Да;documents;
+work_orders;Заказ наряды;stage;text;Да;;
+work_orders;Заказ наряды;employee_snapshot;text;Да;;
+work_orders;Заказ наряды;work;text;Да;;
+work_orders;Заказ наряды;original_kind;text;Да;;
+work_orders;Заказ наряды;execution_kind;text;Да;;
+work_orders;Заказ наряды;responsibility;text;Да;;
+work_orders;Заказ наряды;initial_due;date;Нет;;
+work_orders;Заказ наряды;current_due;date;Нет;;
+work_orders;Заказ наряды;issued_at;timestamptz;Нет;;
+work_orders;Заказ наряды;issued_payload;jsonb;Нет;;
+work_orders;Заказ наряды;created_at;timestamptz;Да;;
+work_orders;Заказ наряды;revision;integer;Да;;
+executor_packets;Версии пакета исполнителю;id;uuid;Да;;Постоянный ID создаётся сервером
+executor_packets;Версии пакета исполнителю;order_id;uuid;Да;work_orders;
+executor_packets;Версии пакета исполнителю;version_no;integer;Да;;
+executor_packets;Версии пакета исполнителю;state;text;Да;;
+executor_packets;Версии пакета исполнителю;snapshot;jsonb;Да;;
+executor_packets;Версии пакета исполнителю;issued_by;uuid;Нет;users;
+executor_packets;Версии пакета исполнителю;issued_at;timestamptz;Нет;;
+executor_packets;Версии пакета исполнителю;created_at;timestamptz;Да;;
+executor_packets;Версии пакета исполнителю;revision;integer;Да;;
+work_visits;Итоги выезда;id;uuid;Да;;Постоянный ID создаётся сервером
+work_visits;Итоги выезда;order_id;uuid;Да;work_orders;
+work_visits;Итоги выезда;token;text;Да;;
+work_visits;Итоги выезда;decision;text;Да;;
+work_visits;Итоги выезда;result;text;Да;;
+work_visits;Итоги выезда;continuation_reason;text;Нет;;
+work_visits;Итоги выезда;proposed_due;date;Нет;;
+work_visits;Итоги выезда;proposed_changes;jsonb;Да;;
+work_visits;Итоги выезда;status;text;Да;;
+work_visits;Итоги выезда;accepted_by;uuid;Да;users;
+work_visits;Итоги выезда;approved_by;uuid;Нет;users;
+work_visits;Итоги выезда;approved_at;timestamptz;Нет;;
+work_visits;Итоги выезда;return_reason;text;Нет;;
+work_visits;Итоги выезда;created_at;timestamptz;Да;;
+work_visits;Итоги выезда;revision;integer;Да;;
+paper_receipts;Получение бумажного акта;id;uuid;Да;;Постоянный ID создаётся сервером
+paper_receipts;Получение бумажного акта;order_id;uuid;Да;work_orders;
+paper_receipts;Получение бумажного акта;packet_id;uuid;Нет;executor_packets;
+paper_receipts;Получение бумажного акта;received_on;date;Да;;
+paper_receipts;Получение бумажного акта;signed_confirmed;boolean;Да;;
+paper_receipts;Получение бумажного акта;registered_by;uuid;Да;users;
+paper_receipts;Получение бумажного акта;signer_text;text;Нет;;
+paper_receipts;Получение бумажного акта;created_at;timestamptz;Да;;
+paper_receipts;Получение бумажного акта;revision;integer;Да;;
+execution_amendments;Дополнения к выданному наряду;id;uuid;Да;;Постоянный ID создаётся сервером
+execution_amendments;Дополнения к выданному наряду;order_id;uuid;Да;work_orders;
+execution_amendments;Дополнения к выданному наряду;visit_id;uuid;Да;work_visits;
+execution_amendments;Дополнения к выданному наряду;before_conditions;jsonb;Да;;
+execution_amendments;Дополнения к выданному наряду;after_conditions;jsonb;Да;;
+execution_amendments;Дополнения к выданному наряду;reason;text;Да;;
+execution_amendments;Дополнения к выданному наряду;approved_by;uuid;Да;users;
+execution_amendments;Дополнения к выданному наряду;approved_at;timestamptz;Да;;
+execution_amendments;Дополнения к выданному наряду;created_at;timestamptz;Да;;
+execution_amendments;Дополнения к выданному наряду;revision;integer;Да;;
+paid_requests;Платные обращения;id;uuid;Да;;Постоянный ID создаётся сервером
+paid_requests;Платные обращения;number;text;Да;;
+paid_requests;Платные обращения;intake_channel;text;Да;;
+paid_requests;Платные обращения;ads_request_id;uuid;Нет;ads_requests;
+paid_requests;Платные обращения;house_id;uuid;Да;houses;
+paid_requests;Платные обращения;premise;text;Нет;;
+paid_requests;Платные обращения;customer_name;text;Нет;;
+paid_requests;Платные обращения;customer_contacts;jsonb;Да;;
+paid_requests;Платные обращения;notes;text;Да;;
+paid_requests;Платные обращения;materials_source;text;Да;;
+paid_requests;Платные обращения;materials_cost;numeric(18,2);Да;;
+paid_requests;Платные обращения;conversion;jsonb;Да;;
+paid_requests;Платные обращения;created_at;timestamptz;Да;;
+paid_requests;Платные обращения;revision;integer;Да;;
+paid_order_links;Связи платной карточки и нарядов;id;uuid;Да;;Постоянный ID создаётся сервером
+paid_order_links;Связи платной карточки и нарядов;paid_request_id;uuid;Да;paid_requests;
+paid_order_links;Связи платной карточки и нарядов;order_id;uuid;Да;work_orders;
+paid_order_links;Связи платной карточки и нарядов;created_at;timestamptz;Да;;
+paid_order_links;Связи платной карточки и нарядов;revision;integer;Да;;
+paid_lines;Строки расчёта;id;uuid;Да;;Постоянный ID создаётся сервером
+paid_lines;Строки расчёта;paid_request_id;uuid;Да;paid_requests;
+paid_lines;Строки расчёта;catalog_code;text;Да;;
+paid_lines;Строки расчёта;description;text;Да;;
+paid_lines;Строки расчёта;unit;text;Да;;
+paid_lines;Строки расчёта;quantity;numeric(18,6);Да;;
+paid_lines;Строки расчёта;unit_price;numeric(18,2);Да;;
+paid_lines;Строки расчёта;catalog_revision;text;Да;;
+paid_lines;Строки расчёта;created_at;timestamptz;Да;;
+paid_lines;Строки расчёта;revision;integer;Да;;
+paid_agreements;Согласие на стоимость;id;uuid;Да;;Постоянный ID создаётся сервером
+paid_agreements;Согласие на стоимость;paid_request_id;uuid;Да;paid_requests;
+paid_agreements;Согласие на стоимость;version_no;integer;Да;;
+paid_agreements;Согласие на стоимость;total;numeric(18,2);Да;;
+paid_agreements;Согласие на стоимость;consent_basis;text;Да;;
+paid_agreements;Согласие на стоимость;agreed_at;timestamptz;Да;;
+paid_agreements;Согласие на стоимость;recorded_by;uuid;Да;users;
+paid_agreements;Согласие на стоимость;boundary_confirmed;boolean;Да;;
+paid_agreements;Согласие на стоимость;snapshot;jsonb;Да;;
+paid_agreements;Согласие на стоимость;created_at;timestamptz;Да;;
+paid_agreements;Согласие на стоимость;revision;integer;Да;;
+payment_records;Ручные сведения об оплате;id;uuid;Да;;Постоянный ID создаётся сервером
+payment_records;Ручные сведения об оплате;paid_request_id;uuid;Да;paid_requests;
+payment_records;Ручные сведения об оплате;amount;numeric(18,2);Да;;
+payment_records;Ручные сведения об оплате;payment_on;date;Да;;
+payment_records;Ручные сведения об оплате;document_reference;text;Да;;
+payment_records;Ручные сведения об оплате;normalized_reference;text;Да;;
+payment_records;Ручные сведения об оплате;recorded_by;uuid;Да;users;
+payment_records;Ручные сведения об оплате;accounting_status;text;Да;;
+payment_records;Ручные сведения об оплате;created_at;timestamptz;Да;;
+payment_records;Ручные сведения об оплате;revision;integer;Да;;
+warehouses;Раздельные склады;id;uuid;Да;;Постоянный ID создаётся сервером
+warehouses;Раздельные склады;code;text;Да;;
+warehouses;Раздельные склады;title;text;Да;;
+warehouses;Раздельные склады;responsible_position_id;uuid;Да;positions;
+warehouses;Раздельные склады;created_at;timestamptz;Да;;
+warehouses;Раздельные склады;revision;integer;Да;;
+stock_items;Номенклатура склада;id;uuid;Да;;Постоянный ID создаётся сервером
+stock_items;Номенклатура склада;warehouse_id;uuid;Да;warehouses;
+stock_items;Номенклатура склада;name;text;Да;;
+stock_items;Номенклатура склада;unit;text;Да;;
+stock_items;Номенклатура склада;minimum_quantity;numeric(18,6);Да;;
+stock_items;Номенклатура склада;active;boolean;Да;;
+stock_items;Номенклатура склада;created_at;timestamptz;Да;;
+stock_items;Номенклатура склада;revision;integer;Да;;
+stock_receipts;Приходные документы;id;uuid;Да;;Постоянный ID создаётся сервером
+stock_receipts;Приходные документы;warehouse_id;uuid;Да;warehouses;
+stock_receipts;Приходные документы;supplier_id;uuid;Нет;counterparties;
+stock_receipts;Приходные документы;received_on;date;Да;;
+stock_receipts;Приходные документы;document_kind;text;Да;;
+stock_receipts;Приходные документы;document_number;text;Да;;
+stock_receipts;Приходные документы;document_on;date;Да;;
+stock_receipts;Приходные документы;document_id;uuid;Нет;documents;
+stock_receipts;Приходные документы;state;text;Да;;
+stock_receipts;Приходные документы;recorded_by;uuid;Да;users;
+stock_receipts;Приходные документы;created_at;timestamptz;Да;;
+stock_receipts;Приходные документы;revision;integer;Да;;
+stock_receipt_lines;Строки прихода;id;uuid;Да;;Постоянный ID создаётся сервером
+stock_receipt_lines;Строки прихода;receipt_id;uuid;Да;stock_receipts;
+stock_receipt_lines;Строки прихода;item_id;uuid;Да;stock_items;
+stock_receipt_lines;Строки прихода;quantity;numeric(18,6);Да;;
+stock_receipt_lines;Строки прихода;unit_price;numeric(18,2);Да;;
+stock_receipt_lines;Строки прихода;created_at;timestamptz;Да;;
+stock_receipt_lines;Строки прихода;revision;integer;Да;;
+stock_movements;Движения материалов;id;uuid;Да;;Постоянный ID создаётся сервером
+stock_movements;Движения материалов;warehouse_id;uuid;Да;warehouses;
+stock_movements;Движения материалов;item_id;uuid;Да;stock_items;
+stock_movements;Движения материалов;kind;text;Да;;
+stock_movements;Движения материалов;quantity;numeric(18,6);Да;;
+stock_movements;Движения материалов;effective_on;date;Да;;
+stock_movements;Движения материалов;employee_snapshot;text;Нет;;
+stock_movements;Движения материалов;house_id;uuid;Нет;houses;
+stock_movements;Движения материалов;order_id;uuid;Нет;work_orders;
+stock_movements;Движения материалов;visit_id;uuid;Нет;work_visits;
+stock_movements;Движения материалов;receipt_line_id;uuid;Нет;stock_receipt_lines;
+stock_movements;Движения материалов;reversal_of;uuid;Нет;stock_movements;
+stock_movements;Движения материалов;basis;text;Да;;
+stock_movements;Движения материалов;recorded_by;uuid;Да;users;
+stock_movements;Движения материалов;created_at;timestamptz;Да;;
+stock_movements;Движения материалов;revision;integer;Да;;
+stock_counts;Инвентаризации;id;uuid;Да;;Постоянный ID создаётся сервером
+stock_counts;Инвентаризации;warehouse_id;uuid;Да;warehouses;
+stock_counts;Инвентаризации;effective_on;date;Да;;
+stock_counts;Инвентаризации;state;text;Да;;
+stock_counts;Инвентаризации;lines;jsonb;Да;;
+stock_counts;Инвентаризации;approved_by;uuid;Нет;users;
+stock_counts;Инвентаризации;created_at;timestamptz;Да;;
+stock_counts;Инвентаризации;revision;integer;Да;;
+stock_writeoffs;Акты списания;id;uuid;Да;;Постоянный ID создаётся сервером
+stock_writeoffs;Акты списания;warehouse_id;uuid;Да;warehouses;
+stock_writeoffs;Акты списания;order_id;uuid;Нет;work_orders;
+stock_writeoffs;Акты списания;state;text;Да;;
+stock_writeoffs;Акты списания;document_id;uuid;Нет;documents;
+stock_writeoffs;Акты списания;lines;jsonb;Да;;
+stock_writeoffs;Акты списания;approved_by;uuid;Нет;users;
+stock_writeoffs;Акты списания;created_at;timestamptz;Да;;
+stock_writeoffs;Акты списания;revision;integer;Да;;
+legal_cases;Юридические дела;id;uuid;Да;;Постоянный ID создаётся сервером
+legal_cases;Юридические дела;kind;text;Да;;
+legal_cases;Юридические дела;number;text;Нет;;
+legal_cases;Юридические дела;counterparty_id;uuid;Нет;counterparties;
+legal_cases;Юридические дела;subject;text;Да;;
+legal_cases;Юридические дела;stage;text;Да;;
+legal_cases;Юридические дела;amount;numeric(18,2);Да;;
+legal_cases;Юридические дела;owner_position_id;uuid;Да;positions;
+legal_cases;Юридические дела;next_action;text;Да;;
+legal_cases;Юридические дела;due;date;Нет;;
+legal_cases;Юридические дела;archived;boolean;Да;;
+legal_cases;Юридические дела;archive_control;jsonb;Да;;
+legal_cases;Юридические дела;created_at;timestamptz;Да;;
+legal_cases;Юридические дела;revision;integer;Да;;
+case_houses;Дома юридического дела;id;uuid;Да;;Постоянный ID создаётся сервером
+case_houses;Дома юридического дела;case_id;uuid;Да;legal_cases;
+case_houses;Дома юридического дела;house_id;uuid;Да;houses;
+case_houses;Дома юридического дела;created_at;timestamptz;Да;;
+case_houses;Дома юридического дела;revision;integer;Да;;
+legal_events;События и сроки дела;id;uuid;Да;;Постоянный ID создаётся сервером
+legal_events;События и сроки дела;case_id;uuid;Да;legal_cases;
+legal_events;События и сроки дела;kind;text;Да;;
+legal_events;События и сроки дела;title;text;Да;;
+legal_events;События и сроки дела;event_at;timestamptz;Нет;;
+legal_events;События и сроки дела;due;date;Нет;;
+legal_events;События и сроки дела;document_id;uuid;Нет;documents;
+legal_events;События и сроки дела;result;text;Нет;;
+legal_events;События и сроки дела;created_at;timestamptz;Да;;
+legal_events;События и сроки дела;revision;integer;Да;;
+debt_calculations;Версии расчёта задолженности;id;uuid;Да;;Постоянный ID создаётся сервером
+debt_calculations;Версии расчёта задолженности;case_id;uuid;Да;legal_cases;
+debt_calculations;Версии расчёта задолженности;version_no;integer;Да;;
+debt_calculations;Версии расчёта задолженности;principal;numeric(18,2);Да;;
+debt_calculations;Версии расчёта задолженности;penalty;numeric(18,2);Да;;
+debt_calculations;Версии расчёта задолженности;period_from;date;Да;;
+debt_calculations;Версии расчёта задолженности;period_to;date;Да;;
+debt_calculations;Версии расчёта задолженности;status;text;Да;;
+debt_calculations;Версии расчёта задолженности;details;jsonb;Да;;
+debt_calculations;Версии расчёта задолженности;document_id;uuid;Нет;documents;
+debt_calculations;Версии расчёта задолженности;confirmed_by;uuid;Нет;users;
+debt_calculations;Версии расчёта задолженности;created_at;timestamptz;Да;;
+debt_calculations;Версии расчёта задолженности;revision;integer;Да;;
+enforcement_proceedings;Исполнительные производства;id;uuid;Да;;Постоянный ID создаётся сервером
+enforcement_proceedings;Исполнительные производства;case_id;uuid;Да;legal_cases;
+enforcement_proceedings;Исполнительные производства;number;text;Нет;;
+enforcement_proceedings;Исполнительные производства;authority;text;Да;;
+enforcement_proceedings;Исполнительные производства;stage;text;Да;;
+enforcement_proceedings;Исполнительные производства;amount;numeric(18,2);Да;;
+enforcement_proceedings;Исполнительные производства;recovered;numeric(18,2);Да;;
+enforcement_proceedings;Исполнительные производства;next_action;text;Да;;
+enforcement_proceedings;Исполнительные производства;due;date;Нет;;
+enforcement_proceedings;Исполнительные производства;created_at;timestamptz;Да;;
+enforcement_proceedings;Исполнительные производства;revision;integer;Да;;
+contracts;Единый реестр договоров;id;uuid;Да;;Постоянный ID создаётся сервером
+contracts;Единый реестр договоров;kind;text;Да;;
+contracts;Единый реестр договоров;number;text;Нет;;
+contracts;Единый реестр договоров;counterparty_id;uuid;Нет;counterparties;
+contracts;Единый реестр договоров;title;text;Да;;
+contracts;Единый реестр договоров;status;text;Да;;
+contracts;Единый реестр договоров;responsible_position_id;uuid;Да;positions;
+contracts;Единый реестр договоров;control_due;date;Нет;;
+contracts;Единый реестр договоров;document_id;uuid;Да;documents;
+contracts;Единый реестр договоров;created_at;timestamptz;Да;;
+contracts;Единый реестр договоров;revision;integer;Да;;
+contract_versions;Редакции договоров;id;uuid;Да;;Постоянный ID создаётся сервером
+contract_versions;Редакции договоров;contract_id;uuid;Да;contracts;
+contract_versions;Редакции договоров;version_no;integer;Да;;
+contract_versions;Редакции договоров;document_version_id;uuid;Да;document_versions;
+contract_versions;Редакции договоров;valid_from;date;Да;;
+contract_versions;Редакции договоров;valid_to;date;Нет;;
+contract_versions;Редакции договоров;status;text;Да;;
+contract_versions;Редакции договоров;created_at;timestamptz;Да;;
+contract_versions;Редакции договоров;revision;integer;Да;;
+contract_houses;Дома договора;id;uuid;Да;;Постоянный ID создаётся сервером
+contract_houses;Дома договора;contract_id;uuid;Да;contracts;
+contract_houses;Дома договора;house_id;uuid;Да;houses;
+contract_houses;Дома договора;created_at;timestamptz;Да;;
+contract_houses;Дома договора;revision;integer;Да;;
+legal_powers;Доверенности;id;uuid;Да;;Постоянный ID создаётся сервером
+legal_powers;Доверенности;number;text;Да;;
+legal_powers;Доверенности;person_snapshot;text;Да;;
+legal_powers;Доверенности;scope;text;Да;;
+legal_powers;Доверенности;valid_from;date;Да;;
+legal_powers;Доверенности;valid_to;date;Да;;
+legal_powers;Доверенности;document_id;uuid;Да;documents;
+legal_powers;Доверенности;status;text;Да;;
+legal_powers;Доверенности;created_at;timestamptz;Да;;
+legal_powers;Доверенности;revision;integer;Да;;
+legal_expenses;Расходы по юридическим делам;id;uuid;Да;;Постоянный ID создаётся сервером
+legal_expenses;Расходы по юридическим делам;case_id;uuid;Да;legal_cases;
+legal_expenses;Расходы по юридическим делам;kind;text;Да;;
+legal_expenses;Расходы по юридическим делам;amount;numeric(18,2);Да;;
+legal_expenses;Расходы по юридическим делам;status;text;Да;;
+legal_expenses;Расходы по юридическим делам;document_id;uuid;Нет;documents;
+legal_expenses;Расходы по юридическим делам;created_at;timestamptz;Да;;
+legal_expenses;Расходы по юридическим делам;revision;integer;Да;;
+cleaning_workers;Работники клининга;id;uuid;Да;;Постоянный ID создаётся сервером
+cleaning_workers;Работники клининга;full_name;text;Да;;
+cleaning_workers;Работники клининга;phone;text;Нет;;
+cleaning_workers;Работники клининга;status;text;Да;;
+cleaning_workers;Работники клининга;notes;text;Нет;;
+cleaning_workers;Работники клининга;created_at;timestamptz;Да;;
+cleaning_workers;Работники клининга;revision;integer;Да;;
+cleaning_worker_houses;Работы сотрудника по домам;id;uuid;Да;;Постоянный ID создаётся сервером
+cleaning_worker_houses;Работы сотрудника по домам;worker_id;uuid;Да;cleaning_workers;
+cleaning_worker_houses;Работы сотрудника по домам;house_id;uuid;Да;houses;
+cleaning_worker_houses;Работы сотрудника по домам;work_kind;text;Да;;
+cleaning_worker_houses;Работы сотрудника по домам;valid_from;date;Да;;
+cleaning_worker_houses;Работы сотрудника по домам;valid_to;date;Нет;;
+cleaning_worker_houses;Работы сотрудника по домам;created_at;timestamptz;Да;;
+cleaning_worker_houses;Работы сотрудника по домам;revision;integer;Да;;
+cleaning_schedules;Графики уборки и контроля;id;uuid;Да;;Постоянный ID создаётся сервером
+cleaning_schedules;Графики уборки и контроля;house_id;uuid;Да;houses;
+cleaning_schedules;Графики уборки и контроля;work_kind;text;Да;;
+cleaning_schedules;Графики уборки и контроля;week_pattern;jsonb;Да;;
+cleaning_schedules;Графики уборки и контроля;holiday_overrides;jsonb;Да;;
+cleaning_schedules;Графики уборки и контроля;valid_from;date;Да;;
+cleaning_schedules;Графики уборки и контроля;valid_to;date;Нет;;
+cleaning_schedules;Графики уборки и контроля;created_at;timestamptz;Да;;
+cleaning_schedules;Графики уборки и контроля;revision;integer;Да;;
+cleaning_facts;Факты уборки и контроля;id;uuid;Да;;Постоянный ID создаётся сервером
+cleaning_facts;Факты уборки и контроля;house_id;uuid;Да;houses;
+cleaning_facts;Факты уборки и контроля;schedule_id;uuid;Да;cleaning_schedules;
+cleaning_facts;Факты уборки и контроля;effective_on;date;Да;;
+cleaning_facts;Факты уборки и контроля;kind;text;Да;;
+cleaning_facts;Факты уборки и контроля;result;text;Да;;
+cleaning_facts;Факты уборки и контроля;checklist;jsonb;Да;;
+cleaning_facts;Факты уборки и контроля;worker_snapshot;text;Да;;
+cleaning_facts;Факты уборки и контроля;document_id;uuid;Нет;documents;
+cleaning_facts;Факты уборки и контроля;recorded_by;uuid;Да;users;
+cleaning_facts;Факты уборки и контроля;created_at;timestamptz;Да;;
+cleaning_facts;Факты уборки и контроля;revision;integer;Да;;
+cleaning_issues;Замечания по уборке;id;uuid;Да;;Постоянный ID создаётся сервером
+cleaning_issues;Замечания по уборке;house_id;uuid;Да;houses;
+cleaning_issues;Замечания по уборке;created_by;uuid;Да;users;
+cleaning_issues;Замечания по уборке;assigned_position_id;uuid;Да;positions;
+cleaning_issues;Замечания по уборке;description;text;Да;;
+cleaning_issues;Замечания по уборке;due;date;Да;;
+cleaning_issues;Замечания по уборке;status;text;Да;;
+cleaning_issues;Замечания по уборке;result;text;Нет;;
+cleaning_issues;Замечания по уборке;document_id;uuid;Нет;documents;
+cleaning_issues;Замечания по уборке;created_at;timestamptz;Да;;
+cleaning_issues;Замечания по уборке;revision;integer;Да;;
+cleaning_reports;Отчёты по закреплённым домам;id;uuid;Да;;Постоянный ID создаётся сервером
+cleaning_reports;Отчёты по закреплённым домам;house_id;uuid;Да;houses;
+cleaning_reports;Отчёты по закреплённым домам;period_from;date;Да;;
+cleaning_reports;Отчёты по закреплённым домам;period_to;date;Да;;
+cleaning_reports;Отчёты по закреплённым домам;recipient_position_id;uuid;Да;positions;
+cleaning_reports;Отчёты по закреплённым домам;snapshot;jsonb;Да;;
+cleaning_reports;Отчёты по закреплённым домам;document_id;uuid;Нет;documents;
+cleaning_reports;Отчёты по закреплённым домам;acknowledged_by;uuid;Нет;users;
+cleaning_reports;Отчёты по закреплённым домам;created_at;timestamptz;Да;;
+cleaning_reports;Отчёты по закреплённым домам;revision;integer;Да;;
+readiness_cases;Подготовка дома к сезону;id;uuid;Да;;Постоянный ID создаётся сервером
+readiness_cases;Подготовка дома к сезону;house_id;uuid;Да;houses;
+readiness_cases;Подготовка дома к сезону;season;text;Да;;
+readiness_cases;Подготовка дома к сезону;responsible_position_id;uuid;Да;positions;
+readiness_cases;Подготовка дома к сезону;state;text;Да;;
+readiness_cases;Подготовка дома к сезону;due;date;Да;;
+readiness_cases;Подготовка дома к сезону;passport_due;date;Нет;;
+readiness_cases;Подготовка дома к сезону;created_at;timestamptz;Да;;
+readiness_cases;Подготовка дома к сезону;revision;integer;Да;;
+readiness_work_items;Работы подготовки дома;id;uuid;Да;;Постоянный ID создаётся сервером
+readiness_work_items;Работы подготовки дома;case_id;uuid;Да;readiness_cases;
+readiness_work_items;Работы подготовки дома;title;text;Да;;
+readiness_work_items;Работы подготовки дома;status;text;Да;;
+readiness_work_items;Работы подготовки дома;due;date;Нет;;
+readiness_work_items;Работы подготовки дома;result;text;Нет;;
+readiness_work_items;Работы подготовки дома;document_id;uuid;Нет;documents;
+readiness_work_items;Работы подготовки дома;created_at;timestamptz;Да;;
+readiness_work_items;Работы подготовки дома;revision;integer;Да;;
+readiness_requirements;Документы сезонного комплекта;id;uuid;Да;;Постоянный ID создаётся сервером
+readiness_requirements;Документы сезонного комплекта;case_id;uuid;Да;readiness_cases;
+readiness_requirements;Документы сезонного комплекта;kind;text;Да;;
+readiness_requirements;Документы сезонного комплекта;required;boolean;Да;;
+readiness_requirements;Документы сезонного комплекта;document_version_id;uuid;Нет;document_versions;
+readiness_requirements;Документы сезонного комплекта;created_at;timestamptz;Да;;
+readiness_requirements;Документы сезонного комплекта;revision;integer;Да;;
+readiness_submissions;Сдача комплекта;id;uuid;Да;;Постоянный ID создаётся сервером
+readiness_submissions;Сдача комплекта;case_id;uuid;Да;readiness_cases;
+readiness_submissions;Сдача комплекта;submitted_on;date;Да;;
+readiness_submissions;Сдача комплекта;recipient;text;Да;;
+readiness_submissions;Сдача комплекта;channel;text;Да;;
+readiness_submissions;Сдача комплекта;reference;text;Да;;
+readiness_submissions;Сдача комплекта;snapshot;jsonb;Да;;
+readiness_submissions;Сдача комплекта;proof_version_id;uuid;Да;document_versions;
+readiness_submissions;Сдача комплекта;control_due;date;Да;;
+readiness_submissions;Сдача комплекта;created_at;timestamptz;Да;;
+readiness_submissions;Сдача комплекта;revision;integer;Да;;
+readiness_returns;Возвраты комплекта;id;uuid;Да;;Постоянный ID создаётся сервером
+readiness_returns;Возвраты комплекта;submission_id;uuid;Да;readiness_submissions;
+readiness_returns;Возвраты комплекта;received_on;date;Да;;
+readiness_returns;Возвраты комплекта;remarks;text;Да;;
+readiness_returns;Возвраты комплекта;correction_due;date;Да;;
+readiness_returns;Возвраты комплекта;proof_version_id;uuid;Нет;document_versions;
+readiness_returns;Возвраты комплекта;created_at;timestamptz;Да;;
+readiness_returns;Возвраты комплекта;revision;integer;Да;;
+readiness_passports;Паспорта готовности;id;uuid;Да;;Постоянный ID создаётся сервером
+readiness_passports;Паспорта готовности;case_id;uuid;Да;readiness_cases;
+readiness_passports;Паспорта готовности;number;text;Да;;
+readiness_passports;Паспорта готовности;issuer;text;Да;;
+readiness_passports;Паспорта готовности;issued_on;date;Да;;
+readiness_passports;Паспорта готовности;received_on;date;Да;;
+readiness_passports;Паспорта готовности;document_version_id;uuid;Да;document_versions;
+readiness_passports;Паспорта готовности;created_at;timestamptz;Да;;
+readiness_passports;Паспорта готовности;revision;integer;Да;;
+contract_seasons;Сезоны единого договора РСО;id;uuid;Да;;Постоянный ID создаётся сервером
+contract_seasons;Сезоны единого договора РСО;contract_id;uuid;Да;contracts;
+contract_seasons;Сезоны единого договора РСО;case_id;uuid;Да;readiness_cases;
+contract_seasons;Сезоны единого договора РСО;created_at;timestamptz;Да;;
+contract_seasons;Сезоны единого договора РСО;revision;integer;Да;;
+readiness_handovers;Передача паспорта в ТО;id;uuid;Да;;Постоянный ID создаётся сервером
+readiness_handovers;Передача паспорта в ТО;case_id;uuid;Да;readiness_cases;
+readiness_handovers;Передача паспорта в ТО;request_id;uuid;Да;internal_requests;
+readiness_handovers;Передача паспорта в ТО;snapshot;jsonb;Да;;
+readiness_handovers;Передача паспорта в ТО;created_at;timestamptz;Да;;
+readiness_handovers;Передача паспорта в ТО;revision;integer;Да;;

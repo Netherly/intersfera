@@ -165,13 +165,16 @@ export async function sendReplyFile(
     throw new AppError(404, 'Файл не найден на диске');
   }
 
-  const subject = appeal.outgoing_number.trim()
-    ? `Исх. ${appeal.outgoing_number.trim()}`
+  const outgoing = appeal.direction === 'outgoing';
+  const number = appeal.outgoing_number.trim();
+  const topic = outgoing ? appeal.summary.trim().split('\n')[0].slice(0, 150) : '';
+  const subject = number
+    ? `Исх. ${number}${topic ? ` — ${topic}` : ''}`
     : `Ответ на обращение ${appeal.incoming_number}`;
   await sendAttachment({
     to,
     subject,
-    text: 'Направляем ответ во вложении.',
+    text: outgoing ? 'Направляем письмо во вложении.' : 'Направляем ответ во вложении.',
     filename: file.original_name,
     content,
     contentType: file.mime || 'application/octet-stream',

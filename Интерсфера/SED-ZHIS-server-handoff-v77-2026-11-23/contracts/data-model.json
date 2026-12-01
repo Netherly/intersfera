@@ -1,0 +1,4599 @@
+{
+  "status": "Проект физической модели для реализации. Проверка миграции на PostgreSQL выполняется разработчиками.",
+  "timezone": "Europe/Moscow",
+  "entities": [
+    {
+      "name": "positions",
+      "title": "Должности",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "note": "Код не содержит фамилии. Пользователь может занимать несколько должностей через назначения."
+    },
+    {
+      "name": "users",
+      "title": "Личные учётные записи",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "login",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "auth_version",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "login"
+        ]
+      ],
+      "note": "Статусы pending active blocked dismissed. Регистрация не назначает права автоматически."
+    },
+    {
+      "name": "user_positions",
+      "title": "Назначения на должности",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "valid_from",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "valid_to",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "assigned_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "devices",
+      "title": "Устройства СЭД",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "sessions",
+      "title": "Сеансы",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "device_id",
+          "type": "uuid",
+          "required": false,
+          "references": "devices"
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "auth_version",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "token_hash"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "delegations",
+      "title": "Замещение",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "from_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "to_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "valid_from",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "valid_to",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "permissions",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "access_stops",
+      "title": "Аварийные остановки доступа",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "authority_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "started_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "resumed_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "resumed_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "scope",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "audit_events",
+      "title": "Журнал действий",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "actor_position_id",
+          "type": "uuid",
+          "required": false,
+          "references": "positions"
+        },
+        {
+          "name": "actor_snapshot",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "entity_type",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "entity_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "event_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "before_data",
+          "type": "jsonb",
+          "required": false
+        },
+        {
+          "name": "after_data",
+          "type": "jsonb",
+          "required": false
+        },
+        {
+          "name": "request_id",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": "Для прикладного пользователя только добавление и чтение по правам. Доступ администраторов и резервирование журнала регулируются отдельно."
+    },
+    {
+      "name": "houses",
+      "title": "Единый реестр домов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "technical_attributes",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "house_aliases",
+      "title": "Варианты адреса дома",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "alias",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "normalized_alias",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "normalized_alias"
+        ]
+      ],
+      "note": "Неоднозначный адрес блокирует автоматическое сопоставление до ручного разбора."
+    },
+    {
+      "name": "house_assignments",
+      "title": "Закрепление домов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "assignment_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "counterparties",
+      "title": "Корреспонденты и контрагенты",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "legal_name",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "contacts",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "document_kinds",
+      "title": "Виды документов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "custom",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "files",
+      "title": "Файлы закрытого хранилища",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "storage_key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "original_name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "mime_type",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "size_bytes",
+          "type": "bigint",
+          "required": true
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "scan_status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "uploaded_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "storage_key"
+        ]
+      ],
+      "note": "Имя файла не является публичным путём. Получение байтов требует проверки связанного документа и версии."
+    },
+    {
+      "name": "documents",
+      "title": "Единые карточки документов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "module",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": false,
+          "references": "houses"
+        },
+        {
+          "name": "confidentiality",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "current_version_id",
+          "type": "uuid",
+          "required": false,
+          "references": "document_versions"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "document_versions",
+      "title": "Неизменяемые версии документов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": true,
+          "references": "documents"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "file_id",
+          "type": "uuid",
+          "required": true,
+          "references": "files"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "signed",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "document_id",
+          "version_no"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "document_links",
+      "title": "Ссылки документов из модулей",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": true,
+          "references": "documents"
+        },
+        {
+          "name": "entity_type",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "entity_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "link_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "document_id",
+          "entity_type",
+          "entity_id",
+          "link_kind"
+        ]
+      ],
+      "note": "Полиморфную ссылку и права источника проверяет сервис. Нельзя считать UUID доказательством доступа."
+    },
+    {
+      "name": "document_policies",
+      "title": "Политики доступа к документу",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": true,
+          "references": "documents"
+        },
+        {
+          "name": "version_id",
+          "type": "uuid",
+          "required": false,
+          "references": "document_versions"
+        },
+        {
+          "name": "policy",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "changed_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "document_derivations",
+      "title": "Основания производных документов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "parent_version_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_versions"
+        },
+        {
+          "name": "child_version_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_versions"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "parent_version_id",
+          "child_version_id"
+        ]
+      ],
+      "note": "Ограничения исходника действуют для производного документа и выгрузки. Разрешение одной ссылки не обходит запрет другой."
+    },
+    {
+      "name": "registration_counters",
+      "title": "Счётчики регистрации",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "series",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "registration_year",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "last_value",
+          "type": "bigint",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "series",
+          "registration_year"
+        ]
+      ],
+      "note": "Номер выделяется транзакционно. SELECT MAX плюс 1 запрещён."
+    },
+    {
+      "name": "tasks",
+      "title": "Очередь задач",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "source_type",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "action_code",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "assignee_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "assigned_user_id",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "due_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "return_reason",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "source_type",
+          "source_id",
+          "action_code",
+          "assignee_position_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "internal_requests",
+      "title": "Внутренние запросы",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "sender_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "recipient_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": false,
+          "references": "houses"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "instruction",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "due_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "source_reference",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "number"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "request_responses",
+      "title": "Ответы на внутренние запросы",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "required": true,
+          "references": "internal_requests"
+        },
+        {
+          "name": "author_user_id",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "version_id",
+          "type": "uuid",
+          "required": false,
+          "references": "document_versions"
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "review_comment",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "correspondence",
+      "title": "Входящая и исходящая корреспонденция",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "direction",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "registration_year",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "registered_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "incoming_id",
+          "type": "uuid",
+          "required": false,
+          "references": "correspondence"
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": true,
+          "references": "documents"
+        },
+        {
+          "name": "counterparty_id",
+          "type": "uuid",
+          "required": true,
+          "references": "counterparties"
+        },
+        {
+          "name": "kind_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_kinds"
+        },
+        {
+          "name": "custom_kind",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": false,
+          "references": "houses"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "requires_answer",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "initial_due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "reply_channel",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "reply_address",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "direction",
+          "registration_year",
+          "number"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "correspondence_assignments",
+      "title": "Исполнители и соисполнители обращения",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "correspondence_id",
+          "type": "uuid",
+          "required": true,
+          "references": "correspondence"
+        },
+        {
+          "name": "position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "primary_assignee",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "instruction",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "project_due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "correspondence_id",
+          "position_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "response_projects",
+      "title": "Проекты ответа Word",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "incoming_id",
+          "type": "uuid",
+          "required": true,
+          "references": "correspondence"
+        },
+        {
+          "name": "version_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_versions"
+        },
+        {
+          "name": "author_user_id",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "review_comment",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "dispatches",
+      "title": "Отправка ответа",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "outgoing_id",
+          "type": "uuid",
+          "required": true,
+          "references": "correspondence"
+        },
+        {
+          "name": "signed_version_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_versions"
+        },
+        {
+          "name": "signer_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "channel",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "address_snapshot",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "message_id",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "delivered_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "last_error",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "evidence",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "mail_imports",
+      "title": "Импорт писем выбранной папки",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "mailbox_key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "folder",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "uid_validity",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "mail_uid",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "message_id",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "content_hash",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "incoming_id",
+          "type": "uuid",
+          "required": false,
+          "references": "correspondence"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "mailbox_key",
+          "folder",
+          "uid_validity",
+          "mail_uid"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "outbox_jobs",
+      "title": "Надёжные фоновые задания",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "dedupe_key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "attempts",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "next_attempt_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "last_error",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "dedupe_key"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "idempotency_records",
+      "title": "Защита повторных команд",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "request_hash",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "response",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "actor_user_id",
+          "operation",
+          "key"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "ads_imports",
+      "title": "Пакеты импорта АДС",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "file_id",
+          "type": "uuid",
+          "required": true,
+          "references": "files"
+        },
+        {
+          "name": "source_timestamp",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "content_hash",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "diagnostics",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "source",
+          "content_hash"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "ads_requests",
+      "title": "Заявки АДС",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "external_id",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": false,
+          "references": "houses"
+        },
+        {
+          "name": "address_snapshot",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "external_status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "original_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "local_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "assigned_position_id",
+          "type": "uuid",
+          "required": false,
+          "references": "positions"
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "import_id",
+          "type": "uuid",
+          "required": true,
+          "references": "ads_imports"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "source",
+          "external_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "work_orders",
+      "title": "Заказ наряды",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "ads_request_id",
+          "type": "uuid",
+          "required": false,
+          "references": "ads_requests"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": true,
+          "references": "documents"
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "employee_snapshot",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "work",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "original_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "execution_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "responsibility",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "initial_due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "current_due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "issued_payload",
+          "type": "jsonb",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "number"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "executor_packets",
+      "title": "Версии пакета исполнителю",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "required": true,
+          "references": "work_orders"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "issued_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "order_id",
+          "version_no"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "work_visits",
+      "title": "Итоги выезда",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "required": true,
+          "references": "work_orders"
+        },
+        {
+          "name": "token",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "result",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "continuation_reason",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "proposed_due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "proposed_changes",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "accepted_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "return_reason",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "order_id",
+          "token"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "paper_receipts",
+      "title": "Получение бумажного акта",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "required": true,
+          "references": "work_orders"
+        },
+        {
+          "name": "packet_id",
+          "type": "uuid",
+          "required": false,
+          "references": "executor_packets"
+        },
+        {
+          "name": "received_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "signed_confirmed",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "registered_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "signer_text",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "order_id"
+        ]
+      ],
+      "note": "Для обычного приёма достаточно одной отметки о подписанном экземпляре. Повторный обязательный ввод подписанта не вводить."
+    },
+    {
+      "name": "execution_amendments",
+      "title": "Дополнения к выданному наряду",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "required": true,
+          "references": "work_orders"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "required": true,
+          "references": "work_visits"
+        },
+        {
+          "name": "before_conditions",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "after_conditions",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "visit_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "paid_requests",
+      "title": "Платные обращения",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "intake_channel",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "ads_request_id",
+          "type": "uuid",
+          "required": false,
+          "references": "ads_requests"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "premise",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "customer_contacts",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "materials_source",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "materials_cost",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "conversion",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "number"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "paid_order_links",
+      "title": "Связи платной карточки и нарядов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "paid_request_id",
+          "type": "uuid",
+          "required": true,
+          "references": "paid_requests"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "required": true,
+          "references": "work_orders"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "order_id"
+        ]
+      ],
+      "note": "Один расчёт может сопровождать несколько связанных нарядов. Перевод после выезда использует уже выданный наряд."
+    },
+    {
+      "name": "paid_lines",
+      "title": "Строки расчёта",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "paid_request_id",
+          "type": "uuid",
+          "required": true,
+          "references": "paid_requests"
+        },
+        {
+          "name": "catalog_code",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "numeric(18,6)",
+          "required": true
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "catalog_revision",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "paid_agreements",
+      "title": "Согласие на стоимость",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "paid_request_id",
+          "type": "uuid",
+          "required": true,
+          "references": "paid_requests"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "total",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "consent_basis",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "agreed_at",
+          "type": "timestamptz",
+          "required": true
+        },
+        {
+          "name": "recorded_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "boundary_confirmed",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "paid_request_id",
+          "version_no"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "payment_records",
+      "title": "Ручные сведения об оплате",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "paid_request_id",
+          "type": "uuid",
+          "required": true,
+          "references": "paid_requests"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "payment_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "document_reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "normalized_reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "recorded_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "accounting_status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "paid_request_id",
+          "normalized_reference"
+        ]
+      ],
+      "note": "Это сведения по документу. Банковское подтверждение и начисления не создаются автоматически."
+    },
+    {
+      "name": "warehouses",
+      "title": "Раздельные склады",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "responsible_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "stock_items",
+      "title": "Номенклатура склада",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "warehouse_id",
+          "type": "uuid",
+          "required": true,
+          "references": "warehouses"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "minimum_quantity",
+          "type": "numeric(18,6)",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "stock_receipts",
+      "title": "Приходные документы",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "warehouse_id",
+          "type": "uuid",
+          "required": true,
+          "references": "warehouses"
+        },
+        {
+          "name": "supplier_id",
+          "type": "uuid",
+          "required": false,
+          "references": "counterparties"
+        },
+        {
+          "name": "received_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "document_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "document_number",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "document_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "recorded_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "stock_receipt_lines",
+      "title": "Строки прихода",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "receipt_id",
+          "type": "uuid",
+          "required": true,
+          "references": "stock_receipts"
+        },
+        {
+          "name": "item_id",
+          "type": "uuid",
+          "required": true,
+          "references": "stock_items"
+        },
+        {
+          "name": "quantity",
+          "type": "numeric(18,6)",
+          "required": true
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "stock_movements",
+      "title": "Движения материалов",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "warehouse_id",
+          "type": "uuid",
+          "required": true,
+          "references": "warehouses"
+        },
+        {
+          "name": "item_id",
+          "type": "uuid",
+          "required": true,
+          "references": "stock_items"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "numeric(18,6)",
+          "required": true
+        },
+        {
+          "name": "effective_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "employee_snapshot",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": false,
+          "references": "houses"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "required": false,
+          "references": "work_orders"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "required": false,
+          "references": "work_visits"
+        },
+        {
+          "name": "receipt_line_id",
+          "type": "uuid",
+          "required": false,
+          "references": "stock_receipt_lines"
+        },
+        {
+          "name": "reversal_of",
+          "type": "uuid",
+          "required": false,
+          "references": "stock_movements"
+        },
+        {
+          "name": "basis",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "recorded_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "stock_counts",
+      "title": "Инвентаризации",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "warehouse_id",
+          "type": "uuid",
+          "required": true,
+          "references": "warehouses"
+        },
+        {
+          "name": "effective_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "lines",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "stock_writeoffs",
+      "title": "Акты списания",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "warehouse_id",
+          "type": "uuid",
+          "required": true,
+          "references": "warehouses"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "required": false,
+          "references": "work_orders"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "lines",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "legal_cases",
+      "title": "Юридические дела",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "counterparty_id",
+          "type": "uuid",
+          "required": false,
+          "references": "counterparties"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "owner_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "next_action",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "archived",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "archive_control",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "case_houses",
+      "title": "Дома юридического дела",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "legal_cases"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "case_id",
+          "house_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "legal_events",
+      "title": "События и сроки дела",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "legal_cases"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "event_at",
+          "type": "timestamptz",
+          "required": false
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "result",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "debt_calculations",
+      "title": "Версии расчёта задолженности",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "legal_cases"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "principal",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "penalty",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "period_from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "period_to",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "details",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "confirmed_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "case_id",
+          "version_no"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "enforcement_proceedings",
+      "title": "Исполнительные производства",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "legal_cases"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "authority",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "recovered",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "next_action",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "contracts",
+      "title": "Единый реестр договоров",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "counterparty_id",
+          "type": "uuid",
+          "required": false,
+          "references": "counterparties"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "responsible_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "control_due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": true,
+          "references": "documents"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "contract_versions",
+      "title": "Редакции договоров",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "contract_id",
+          "type": "uuid",
+          "required": true,
+          "references": "contracts"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "document_version_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_versions"
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "contract_id",
+          "version_no"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "contract_houses",
+      "title": "Дома договора",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "contract_id",
+          "type": "uuid",
+          "required": true,
+          "references": "contracts"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "contract_id",
+          "house_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "legal_powers",
+      "title": "Доверенности",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "person_snapshot",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": true,
+          "references": "documents"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "legal_expenses",
+      "title": "Расходы по юридическим делам",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "legal_cases"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(18,2)",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "cleaning_workers",
+      "title": "Работники клининга",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "cleaning_worker_houses",
+      "title": "Работы сотрудника по домам",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "worker_id",
+          "type": "uuid",
+          "required": true,
+          "references": "cleaning_workers"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "work_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "cleaning_schedules",
+      "title": "Графики уборки и контроля",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "work_kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "week_pattern",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "holiday_overrides",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "cleaning_facts",
+      "title": "Факты уборки и контроля",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "schedule_id",
+          "type": "uuid",
+          "required": true,
+          "references": "cleaning_schedules"
+        },
+        {
+          "name": "effective_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "result",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "checklist",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "worker_snapshot",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "recorded_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "cleaning_issues",
+      "title": "Замечания по уборке",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": true,
+          "references": "users"
+        },
+        {
+          "name": "assigned_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "result",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "cleaning_reports",
+      "title": "Отчёты по закреплённым домам",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "period_from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "period_to",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "recipient_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "acknowledged_by",
+          "type": "uuid",
+          "required": false,
+          "references": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "readiness_cases",
+      "title": "Подготовка дома к сезону",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "house_id",
+          "type": "uuid",
+          "required": true,
+          "references": "houses"
+        },
+        {
+          "name": "season",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "responsible_position_id",
+          "type": "uuid",
+          "required": true,
+          "references": "positions"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "passport_due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "house_id",
+          "season"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "readiness_work_items",
+      "title": "Работы подготовки дома",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "readiness_cases"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "due",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "result",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "document_id",
+          "type": "uuid",
+          "required": false,
+          "references": "documents"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "readiness_requirements",
+      "title": "Документы сезонного комплекта",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "readiness_cases"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "document_version_id",
+          "type": "uuid",
+          "required": false,
+          "references": "document_versions"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "readiness_submissions",
+      "title": "Сдача комплекта",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "readiness_cases"
+        },
+        {
+          "name": "submitted_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "recipient",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "channel",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "proof_version_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_versions"
+        },
+        {
+          "name": "control_due",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "readiness_returns",
+      "title": "Возвраты комплекта",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid",
+          "required": true,
+          "references": "readiness_submissions"
+        },
+        {
+          "name": "received_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "remarks",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "correction_due",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "proof_version_id",
+          "type": "uuid",
+          "required": false,
+          "references": "document_versions"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [],
+      "note": ""
+    },
+    {
+      "name": "readiness_passports",
+      "title": "Паспорта готовности",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "readiness_cases"
+        },
+        {
+          "name": "number",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "issuer",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "issued_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "received_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "document_version_id",
+          "type": "uuid",
+          "required": true,
+          "references": "document_versions"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "case_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "contract_seasons",
+      "title": "Сезоны единого договора РСО",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "contract_id",
+          "type": "uuid",
+          "required": true,
+          "references": "contracts"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "readiness_cases"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "contract_id",
+          "case_id"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "readiness_handovers",
+      "title": "Передача паспорта в ТО",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "description": "Постоянный ID создаётся сервером"
+        },
+        {
+          "name": "case_id",
+          "type": "uuid",
+          "required": true,
+          "references": "readiness_cases"
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "required": true,
+          "references": "internal_requests"
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "required": true,
+          "default": "now()"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "required": true,
+          "default": "1"
+        }
+      ],
+      "unique": [
+        [
+          "case_id"
+        ]
+      ],
+      "note": ""
+    }
+  ]
+}

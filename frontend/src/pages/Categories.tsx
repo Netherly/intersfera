@@ -4,9 +4,11 @@ import { getApiError } from '@/lib/format';
 import { useBusy } from '@/lib/useBusy';
 import { Modal } from '@/components/Modal';
 import { Spinner } from '@/components/Spinner';
+import { AddresseeAdmin } from '@/pages/Addressees';
 import { CategoryRow } from '@/types';
 
 export function Categories() {
+  const [tab, setTab] = useState<'categories' | 'addressees'>('categories');
   const [rows, setRows] = useState<CategoryRow[]>([]);
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -79,10 +81,24 @@ export function Categories() {
         <h1 className="page-title" style={{ marginBottom: 0 }}>
           Категории
         </h1>
-        <button className="btn btn--primary" onClick={startCreate}>
-          Добавить
+        {tab === 'categories' && (
+          <button className="btn btn--primary" onClick={startCreate}>
+            Добавить
+          </button>
+        )}
+      </div>
+      <div className="tabs">
+        <button type="button" className={tab === 'categories' ? 'tab tab--active' : 'tab'} onClick={() => setTab('categories')}>
+          Категории
+        </button>
+        <button type="button" className={tab === 'addressees' ? 'tab tab--active' : 'tab'} onClick={() => setTab('addressees')}>
+          Адресаты
         </button>
       </div>
+      {tab === 'addressees' ? (
+        <AddresseeAdmin />
+      ) : (
+      <>
       <div className="text-muted" style={{ marginBottom: 16 }}>
         Справочник для карточки обращения. Новое название можно ввести и прямо в карточке.
       </div>
@@ -154,6 +170,8 @@ export function Categories() {
           </div>
         </form>
       </Modal>
+      </>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { env } from '../config/env.js';
 export interface JwtPayload {
   userId: number;
   role: string;
+  sv?: number;
 }
 
 // Подписывает токен с полезной нагрузкой пользователя.

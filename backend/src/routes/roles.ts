@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
+import { changedKeys, logAudit } from '../lib/audit.js';
 import { requireAuth, requireSuperAdmin } from '../middleware/auth.js';
 import { PERMISSION_CATALOG, ALL_PERMISSION_KEYS } from '../lib/permissions.js';
 import { createRoleSchema, updateRoleSchema } from '../schemas/role.js';
@@ -50,6 +51,7 @@ router.post(
       const role = await prisma.appRole.create({
         data: { name: data.name, permissions: data.permissions },
       });
+      await logAudit({ userId: req.user!.id, entity: 'role', entityId: role.id, action: 'created', title: role.name });
       res.status(201).json(role);
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -78,6 +80,17 @@ router.patch(
     const data = updateRoleSchema.parse(req.body);
     try {
       const role = await prisma.appRole.update({ where: { id }, data });
+      const fields = changedKeys(existing, data);
+      if (fields.length > 0) {
+        await logAudit({
+          userId: req.user!.id,
+          entity: 'role',
+          entityId: id,
+          action: 'updated',
+          title: role.name,
+          payload: { fields },
+        });
+      }
       res.json(role);
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -111,6 +124,7 @@ router.delete(
       return;
     }
     await prisma.appRole.delete({ where: { id } });
+    await logAudit({ userId: req.user!.id, entity: 'role', entityId: id, action: 'deleted', title: existing.name });
     res.json({ ok: true });
   }),
 );

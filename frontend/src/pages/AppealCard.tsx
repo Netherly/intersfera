@@ -1,15 +1,17 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
-import { APPEAL_STATUSES, FIELD_LABELS, FILE_KINDS, SENDER_TYPES, kindLabel } from '@/lib/appeal';
-import { formatBytes, formatDate, formatDateTime, getApiError } from '@/lib/format';
+import { APPEAL_STATUSES, FILE_KINDS, SENDER_TYPES } from '@/lib/appeal';
+import { formatBytes, formatDateTime, getApiError } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { useBusy } from '@/lib/useBusy';
+import { AddresseeField } from '@/components/AddresseeField';
 import { CategoryField } from '@/components/CategoryField';
+import { AppealEventText } from '@/components/EventText';
 import { Modal } from '@/components/Modal';
 import { Spinner } from '@/components/Spinner';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Appeal, AppealEvent, AppealFile, Lookups, Person } from '@/types';
+import { Appeal, AppealFile, Lookups, Person } from '@/types';
 
 interface FormState {
   incoming_number: string;
@@ -57,79 +59,9 @@ function toForm(appeal: Appeal): FormState {
   };
 }
 
-function brief(key: string, value: unknown): string {
-  if (value === null || value === undefined || value === '') return 'не указано';
-  if (key.endsWith('_date') || key === 'appeal_date' || key === 'reply_deadline') return formatDate(String(value));
-  const text = String(value);
-  return text.length > 90 ? `${text.slice(0, 90)}…` : text;
-}
-
 function sameText(left: string, right: string): boolean {
   const norm = (value: string) => value.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   return norm(left) === norm(right);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function EventBody({ event }: { event: AppealEvent }) {
-  const payload = event.payload ?? {};
-  if (event.action === 'created') return <div>Создал обращение</div>;
-  if (event.action === 'status_changed') {
-    return (
-      <div>
-        Сменил статус: {String(payload.from ?? 'не указан')} → {String(payload.to ?? 'не указан')}
-      </div>
-    );
-  }
-  if (event.action === 'assigned') {
-    const from = payload.from_name ? String(payload.from_name) : 'не назначен';
-    const to = payload.to_name ? String(payload.to_name) : 'не назначен';
-    return (
-      <div>
-        Ответственный: {from} → {to}
-      </div>
-    );
-  }
-  if (event.action === 'reply_checked') return <div>Проверил финальный текст</div>;
-  if (event.action === 'reply_unchecked') return <div>Снял проверку: финальный текст изменён</div>;
-  if (event.action === 'pdf_generated') {
-    return <div>Сформировал PDF «{String(payload.name ?? 'файл')}»</div>;
-  }
-  if (event.action === 'email_sent') {
-    return (
-      <div>
-        Отправил {kindLabel(String(payload.kind ?? ''))} на {String(payload.to ?? '')}
-      </div>
-    );
-  }
-  if (event.action === 'file_uploaded' || event.action === 'file_deleted') {
-    const verb = event.action === 'file_uploaded' ? 'Загрузил' : 'Удалил';
-    return (
-      <div>
-        {verb} «{String(payload.name ?? 'файл')}» ({kindLabel(String(payload.kind ?? ''))})
-      </div>
-    );
-  }
-  if (event.action === 'updated' && isRecord(payload.changes)) {
-    const rows = Object.entries(payload.changes).filter((entry): entry is [string, Record<string, unknown>] =>
-      isRecord(entry[1]),
-    );
-    return (
-      <div>
-        Изменил поля
-        <ul>
-          {rows.map(([key, change]) => (
-            <li key={key}>
-              {FIELD_LABELS[key] ?? key}: {brief(key, change.from)} → {brief(key, change.to)}
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-  return <div>{event.action}</div>;
 }
 
 export function AppealCard() {
@@ -211,11 +143,14 @@ export function AppealCard() {
           ...form,
           correspondent_date: form.correspondent_date || null,
           reply_deadline: form.reply_deadline || null,
-          outgoing_date: form.outgoing_date || null,
+          outgoing_date: appeal.direction === 'outgoing' ? form.appeal_date || null : form.outgoing_date || null,
+          ...(appeal.direction === 'outgoing' ? { outgoing_number: form.incoming_number.trim() } : {}),
         });
         setAppeal(res.data);
         setForm(toForm(res.data));
-        if (!canSeeAssignee(res.data.assignee_id)) navigate('/appeals');
+        if (!canSeeAssignee(res.data.assignee_id)) {
+          navigate(appeal.direction === 'outgoing' ? '/appeals?direction=outgoing' : '/appeals');
+        }
       } catch (err) {
         setError(getApiError(err, 'Не удалось сохранить'));
       }
@@ -340,10 +275,10 @@ export function AppealCard() {
   }
 
   async function removeAppeal() {
-    if (!appeal || !confirm(`Удалить обращение ${appeal.incoming_number}?`)) return;
+    if (!appeal || !confirm(`Удалить запись ${appeal.incoming_number}?`)) return;
     try {
       await api.delete(`/appeals/${appeal.id}`);
-      navigate('/appeals');
+      navigate(appeal.direction === 'outgoing' ? '/appeals?direction=outgoing' : '/appeals');
     } catch (err) {
       setError(getApiError(err, 'Не удалось удалить обращение'));
     }
@@ -373,10 +308,12 @@ export function AppealCard() {
     Boolean(appeal.reply_checked_at) &&
     sameText(appeal.final_reply, appeal.reply_checked_text) &&
     sameText(form.final_reply, appeal.reply_checked_text);
-  const letterSaved =
-    form.outgoing_number.trim() === appeal.outgoing_number.trim() &&
-    (form.outgoing_date || '') === (appeal.outgoing_date || '');
-  const canPdf = textChecked && letterSaved && Boolean(appeal.outgoing_number.trim());
+  const outgoing = appeal.direction === 'outgoing';
+  const letterSaved = outgoing
+    ? form.incoming_number.trim() === appeal.incoming_number.trim() && form.appeal_date === appeal.appeal_date
+    : form.outgoing_number.trim() === appeal.outgoing_number.trim() &&
+      (form.outgoing_date || '') === (appeal.outgoing_date || '');
+  const canPdf = textChecked && letterSaved && Boolean((outgoing ? appeal.incoming_number : appeal.outgoing_number).trim());
   const latestPdf = appeal.files.find((file) => file.kind === 'generated_pdf');
   const latestScan = appeal.files.find((file) => file.kind === 'signed_scan');
   const pdfFresh =
@@ -387,26 +324,29 @@ export function AppealCard() {
     : !textChecked
       ? 'Сначала отметьте текст кнопкой «Проверено».'
       : !letterSaved
-        ? 'Сохраните исходящий номер и дату ответа. PDF берёт их из карточки.'
-        : !appeal.outgoing_number.trim()
+        ? outgoing
+          ? 'Сохраните номер и дату. PDF берёт их из карточки.'
+          : 'Сохраните исходящий номер и дату ответа. PDF берёт их из карточки.'
+        : !(outgoing ? appeal.incoming_number : appeal.outgoing_number).trim()
           ? 'Укажите исходящий номер.'
           : !appeal.outgoing_date
             ? 'Дата ответа не указана. В бланк подставится сегодняшний день.'
             : '';
 
   return (
-    <div className="stack">
+    <div className="stack appeal-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title" style={{ marginBottom: 4 }}>
-            {appeal.incoming_number} <StatusBadge status={form.status} />
+          <h1 className="page-title appeal-title">
+            <span>{appeal.incoming_number}</span>
+            <StatusBadge status={form.status} />
           </h1>
           <div className="text-muted">
             Создал {appeal.created_by.full_name} · {formatDateTime(appeal.created_at)}
           </div>
         </div>
         <div className="actions">
-          <Link className="btn" to="/appeals">
+          <Link className="btn" to={appeal.direction === 'outgoing' ? '/appeals?direction=outgoing' : '/appeals'}>
             К реестру
           </Link>
           {canEdit && (
@@ -423,7 +363,7 @@ export function AppealCard() {
         <form id="appeal-form" className="card" onSubmit={onSave}>
           <div className="form-grid">
             <div className="field">
-              <label className="field__label">Входящий номер</label>
+              <label className="field__label">{outgoing ? 'Исходящий номер' : 'Входящий номер'}</label>
               <input
                 className="input"
                 value={form.incoming_number}
@@ -431,10 +371,14 @@ export function AppealCard() {
                 disabled={!canEdit}
                 required
               />
-              <div className="field__hint">Номер по штампу входящих, например Вх 0814. Свою нумерацию система не ведёт.</div>
+              <div className="field__hint">
+                {outgoing
+                  ? 'Номер на бланке, например 0407/26. Свою нумерацию система не ведёт.'
+                  : 'Номер по штампу входящих, например Вх 0814. Свою нумерацию система не ведёт.'}
+              </div>
             </div>
             <div className="field">
-              <label className="field__label">Дата по штампу</label>
+              <label className="field__label">{outgoing ? 'Дата письма' : 'Дата по штампу'}</label>
               <input
                 className="input"
                 type="date"
@@ -444,15 +388,39 @@ export function AppealCard() {
                 required
               />
             </div>
-            <div className="field">
-              <label className="field__label">Отправитель</label>
-              <input
-                className="input"
-                value={form.sender}
-                onChange={(e) => setForm({ ...form, sender: e.target.value })}
-                disabled={!canEdit}
-              />
+            <div className={outgoing ? 'field field--full' : 'field'}>
+              <label className="field__label">{outgoing ? 'Адресат' : 'Отправитель'}</label>
+              {outgoing ? (
+                <AddresseeField
+                  value={form.sender}
+                  email={form.reply_email}
+                  disabled={!canEdit}
+                  onChange={(sender) => setForm((current) => (current ? { ...current, sender } : current))}
+                  onEmailChange={(reply_email) => setForm((current) => (current ? { ...current, reply_email } : current))}
+                />
+              ) : (
+                <input
+                  className="input"
+                  value={form.sender}
+                  onChange={(e) => setForm({ ...form, sender: e.target.value })}
+                  disabled={!canEdit}
+                />
+              )}
             </div>
+            {outgoing && (
+              <div className="field field--full">
+                <label className="field__label">Адрес</label>
+                <input
+                  className="input"
+                  value={form.object_address}
+                  onChange={(e) => setForm({ ...form, object_address: e.target.value })}
+                  disabled={!canEdit}
+                  placeholder="Почтовый адрес адресата, справа на бланке"
+                />
+              </div>
+            )}
+            {!outgoing && (
+            <>
             <div className="field">
               <label className="field__label">Тип отправителя</label>
               <select
@@ -509,6 +477,9 @@ export function AppealCard() {
                 disabled={!canEdit}
               />
             </div>
+            </>
+            )}
+            {!outgoing && (
             <div className="field">
               <label className="field__label">Email для ответа</label>
               <input
@@ -518,6 +489,9 @@ export function AppealCard() {
                 disabled={!canEdit}
               />
             </div>
+            )}
+            {!outgoing && (
+            <>
             <div className="field">
               <label className="field__label">Исходящий номер</label>
               <input
@@ -538,6 +512,8 @@ export function AppealCard() {
                 disabled={!canEdit}
               />
             </div>
+            </>
+            )}
             <div className="field">
               <label className="field__label">Категория по сути</label>
               <CategoryField
@@ -580,6 +556,7 @@ export function AppealCard() {
                 ))}
               </select>
             </div>
+            {!outgoing && (
             <div className="field field--full">
               <label className="field__label">Распознанный текст</label>
               <textarea
@@ -590,8 +567,9 @@ export function AppealCard() {
                 disabled={!canEdit}
               />
             </div>
+            )}
             <div className="field field--full">
-              <label className="field__label">Краткое содержание</label>
+              <label className="field__label">{outgoing ? 'Тема' : 'Краткое содержание'}</label>
               <textarea
                 className="textarea"
                 rows={3}
@@ -600,6 +578,7 @@ export function AppealCard() {
                 disabled={!canEdit}
               />
             </div>
+            {!outgoing && (
             <div className="field field--full">
               <label className="field__label">Проект ответа</label>
               <textarea
@@ -610,8 +589,9 @@ export function AppealCard() {
                 disabled={!canEdit}
               />
             </div>
+            )}
             <div className="field field--full">
-              <label className="field__label">Финальный текст ответа</label>
+              <label className="field__label">{outgoing ? 'Текст письма' : 'Финальный текст ответа'}</label>
               <textarea
                 className="textarea"
                 rows={6}
@@ -669,6 +649,7 @@ export function AppealCard() {
           </div>
         </form>
 
+        <div className="appeal-side">
         <div className="card">
           <h2 className="section-title">Файлы</h2>
           {fileError && <div className="form-error">{fileError}</div>}
@@ -733,7 +714,6 @@ export function AppealCard() {
             );
           })}
         </div>
-      </div>
 
       <div className="card">
         <h2 className="section-title">История</h2>
@@ -743,11 +723,13 @@ export function AppealCard() {
               <div className="text-muted">{formatDateTime(event.created_at)}</div>
               <div>
                 <strong>{event.user.full_name}</strong>
-                <EventBody event={event} />
+                <AppealEventText action={event.action} payload={event.payload} />
               </div>
             </div>
           ))}
           {appeal.events.length === 0 && <div className="text-muted">Событий пока нет</div>}
+        </div>
+      </div>
         </div>
       </div>
 

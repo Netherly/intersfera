@@ -1,0 +1,6 @@
+
+.ads-inline-kind{width:140px;min-width:130px;padding:7px 8px;border:1px solid #aebfb4;border-radius:7px;background:#fff;color:#234f40;cursor:pointer;font-size:13px;font-weight:600}
+.ads-inline-kind:focus-visible{outline:3px solid #8fb9a3;outline-offset:2px}
+.ads-inline-kind:disabled{opacity:.65;cursor:not-allowed}
+.ads-kind-print{display:none}
+@media print{.ads-inline-kind{display:none!important}.ads-kind-print{display:inline!important}}

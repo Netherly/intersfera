@@ -1,0 +1,6 @@
+
+#v58Conditions,#v58OrderConditions,.v58-review{border:1px solid #c9dcd0;border-radius:12px;background:#f6faf7;padding:18px;margin:18px 0}
+.v58-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.v58-grid p{margin:4px 0}
+#visitDialog .v58-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-size:15px}.v58-check input[type=checkbox]{width:18px;height:18px;flex-shrink:0;margin-top:3px}.v58-check small{display:block;margin-top:5px;line-height:1.5;color:#60736a}
+#v58ConditionFields label{margin-top:14px}#v58ConditionFields select{width:100%;margin-top:6px}#v58Emergency{border-left:3px solid #b79052;padding-left:14px}#v58OrderConditions details{margin:16px 0}#v58OrderConditions summary{cursor:pointer;font-weight:600}#v58OrderConditions button{margin:8px 8px 0 0}
+#visitDialog [hidden],#v58OrderConditions [hidden]{display:none!important}#visitDialog{max-height:90vh;overflow:auto}#v58QuickChange{background:#fff}

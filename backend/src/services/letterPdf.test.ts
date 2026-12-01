@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderLetterPdf } from './letterPdf';
 
-const font = path.resolve(process.cwd(), 'node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf');
+const font = path.resolve(process.cwd(), 'assets/fonts/LiberationSerif-Regular.ttf');
 
 describe('бланк PDF', () => {
   it('собирает файл с кириллицей', async () => {

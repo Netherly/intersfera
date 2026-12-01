@@ -16,6 +16,7 @@ export interface User {
   role_id: number | null;
   role_name: string | null;
   permissions: string[];
+  departments: string[];
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -48,7 +49,9 @@ export interface AppealListItem {
   object_address: string;
   reply_deadline: string | null;
   category: string;
+  summary: string;
   status: string;
+  direction: string;
   assignee_id: number | null;
   assignee: Person | null;
 }
@@ -79,7 +82,6 @@ export interface Appeal extends AppealListItem {
   outgoing_number: string;
   outgoing_date: string | null;
   recognized_text: string;
-  summary: string;
   draft_reply: string;
   final_reply: string;
   reply_checked_text: string;
@@ -92,6 +94,13 @@ export interface Appeal extends AppealListItem {
   events: AppealEvent[];
 }
 
+export interface MailAttachment {
+  index: number;
+  filename: string;
+  content_type: string;
+  size: number;
+}
+
 export interface MailDraft {
   uid: number;
   uid_validity: string;
@@ -100,6 +109,7 @@ export interface MailDraft {
   subject: string;
   date: string | null;
   text: string;
+  attachments?: MailAttachment[];
 }
 
 export interface Lookups {
@@ -135,6 +145,7 @@ export interface DashboardAppeal {
 
 export interface DashboardData {
   total: number;
+  outgoing: number;
   unassigned: number;
   overdue: number;
   by_status: { status: string; count: number }[];
@@ -142,6 +153,15 @@ export interface DashboardData {
   by_category: { name: string; count: number }[];
   fresh: DashboardAppeal[];
   deadlines: DashboardAppeal[];
+}
+
+export interface AddresseeRow {
+  id: number;
+  name: string;
+  email: string;
+  is_active: boolean;
+  letters_count: number;
+  created_at: string;
 }
 
 export interface CategoryRow {

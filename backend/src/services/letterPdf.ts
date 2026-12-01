@@ -3,9 +3,9 @@ import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import { AppError } from '../lib/errors.js';
 
-const FONT_REL = 'node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf';
-const FONT_BOLD_REL = 'node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf';
-const LOGO_REL = 'assets/logo.png';
+const FONT_RELS = ['assets/fonts/TimesNewRoman.ttf', 'assets/fonts/LiberationSerif-Regular.ttf'];
+const FONT_BOLD_RELS = ['assets/fonts/TimesNewRoman-Bold.ttf', 'assets/fonts/LiberationSerif-Bold.ttf'];
+const LOGO_REL = 'assets/letterhead.jpg';
 
 export interface LetterInput {
   sender: string;
@@ -27,15 +27,9 @@ async function exists(file: string): Promise<boolean> {
   }
 }
 
-// Docker запускает API из каталога backend, Vercel — из корня репозитория.
 function assetRoots(): string[] {
   const cwd = process.cwd();
-  return [
-    cwd,
-    path.resolve(cwd, 'backend'),
-    path.resolve(cwd, '..'),
-    path.resolve(cwd, '..', 'backend'),
-  ];
+  return [cwd, path.resolve(cwd, 'backend'), path.resolve(cwd, '..'), path.resolve(cwd, '..', 'backend')];
 }
 
 async function findAsset(rel: string): Promise<string | null> {
@@ -46,21 +40,42 @@ async function findAsset(rel: string): Promise<string | null> {
   return null;
 }
 
+async function findFirst(rels: string[]): Promise<string | null> {
+  for (const rel of rels) {
+    const found = await findAsset(rel);
+    if (found) return found;
+  }
+  return null;
+}
+
+function isSalutation(line: string): boolean {
+  return /^уважаем/i.test(line) && line.length <= 90;
+}
+
+function paragraphs(body: string): string[] {
+  return body
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
 export async function renderLetterPdf(input: LetterInput): Promise<Buffer> {
-  const font = await findAsset(FONT_REL);
+  const font = await findFirst(FONT_RELS);
   if (!font) {
     throw new AppError(500, 'Не найден шрифт для бланка');
   }
-  const bold = (await findAsset(FONT_BOLD_REL)) ?? font;
+  const bold = (await findFirst(FONT_BOLD_RELS)) ?? font;
   const logo = await findAsset(LOGO_REL);
 
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: 'A4',
-      margin: 56,
+      margins: { top: 42, bottom: 50, left: 56, right: 42 },
       info: {
         Title: `Исх ${input.outgoingNumber}`,
-        Author: 'ООО УК «Жилинтерсфера»',
+        Author: 'ООО УК «ЖилИнтерСфера»',
       },
     });
     const chunks: Buffer[] = [];
@@ -71,67 +86,86 @@ export async function renderLetterPdf(input: LetterInput): Promise<Buffer> {
     const left = doc.page.margins.left;
     const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
     const top = doc.y;
+    // Бланк занимает левую половину. Справа — кому, адрес и почта.
+    const leftCol = Math.round(width * 0.5);
+    const gap = 20;
+    const rightX = left + leftCol + gap;
+    const rightW = width - leftCol - gap;
+    const logoH = 50;
+
     if (logo) {
       try {
-        doc.image(logo, left, top, { fit: [46, 46] });
+        doc.image(logo, left, top, { fit: [leftCol, logoH] });
       } catch {
         // Бланк остаётся читаемым и без картинки.
       }
     }
-    const headerX = left + (logo ? 56 : 0);
-    const headerW = width - (logo ? 56 : 0);
-    doc.font(bold).fontSize(12).fillColor('#243028');
-    doc.text('ООО УК «Жилинтерсфера»', headerX, top, { width: headerW });
-    doc.font(font).fontSize(8).fillColor('#4a5248');
-    doc.text(
-      '350072, г. Краснодар, ул. им. С. Есенина, д. 108/6, литер Б1, пом. 7',
-      headerX,
-      doc.y,
-      {
-        width: headerW,
-      },
-    );
-    doc.text('ИНН 2311337579, КПП 231101001, zhilintersfera@mail.ru', headerX, doc.y, {
-      width: headerW,
-    });
-    doc.y = Math.max(doc.y, top + (logo ? 50 : 0)) + 8;
-    doc
-      .moveTo(left, doc.y)
-      .lineTo(left + width, doc.y)
-      .strokeColor('#c8c2b6')
-      .stroke();
-    doc.y += 16;
-    doc.fillColor('#243028').font(font).fontSize(11);
 
-    const addressee = [input.sender, input.objectAddress, input.replyEmail]
-      .filter(Boolean)
-      .join('\n');
-    if (addressee) {
-      doc.text(addressee, left + width * 0.38, doc.y, { width: width * 0.62 });
-      doc.moveDown(0.8);
+    doc.fillColor('#111111');
+    let y = top + (logo ? logoH + 8 : 0);
+    doc.font(bold).fontSize(11).text('ООО УК «ЖилИнтерСфера»', left, y, { width: leftCol });
+    y = doc.y + 2;
+    doc.font(font).fontSize(10);
+    for (const line of [
+      '350072, Краснодарский край, г. Краснодар, ул. им. С. Есенина, дом 108/6, литер Б1, пом. 7',
+      'e-mail: zhilintersfera@mail.ru',
+      'ИНН 2311337579  КПП 231101001',
+    ]) {
+      doc.text(line, left, y, { width: leftCol });
+      y = doc.y + 1;
+    }
+    const leftBottom = y;
+
+    let rightY = top;
+    doc.font(font).fontSize(12);
+    const who = input.sender.trim();
+    if (who) {
+      doc.text(who, rightX, rightY, { width: rightW });
+      rightY = doc.y + 8;
+    }
+    const addr = input.objectAddress.trim();
+    if (addr) {
+      doc.text(addr, rightX, rightY, { width: rightW });
+      rightY = doc.y + 8;
+    }
+    const mail = input.replyEmail.trim();
+    if (mail) {
+      doc.text(`E-mail: ${mail}`, rightX, rightY, { width: rightW });
+      rightY = doc.y;
     }
 
-    doc.font(font).fontSize(11).fillColor('#243028');
-    doc.text(`От ${input.outgoingDate}   № ${input.outgoingNumber}`, left, doc.y, { width });
-    if (input.correspondentNumber || input.correspondentDate) {
-      const line = [
-        'На №',
-        input.correspondentNumber,
-        input.correspondentDate ? `от ${input.correspondentDate}` : '',
-      ]
-        .filter(Boolean)
-        .join(' ');
-      doc.text(line, left, doc.y + 2, { width });
+    let cursor = Math.max(leftBottom, rightY) + 14;
+    doc.font(font).fontSize(14);
+    doc.text(`От ${input.outgoingDate}   № ${input.outgoingNumber}`, left, cursor, { width: leftCol });
+    cursor = doc.y + 2;
+    const reference =
+      input.correspondentNumber || input.correspondentDate
+        ? ['На №', input.correspondentNumber, input.correspondentDate ? `от ${input.correspondentDate}` : '']
+            .filter(Boolean)
+            .join(' ')
+        : 'На № ______ от «____» ______ 20____ г.';
+    doc.text(reference, left, cursor, { width: leftCol });
+    doc.y = doc.y + 18;
+    doc.x = left;
+
+    for (const line of paragraphs(input.body)) {
+      const salute = isSalutation(line);
+      const list = /^(\d+[.)]|[-–—])\s/.test(line);
+      doc.font(font).fontSize(14).text(line, left, doc.y, {
+        width,
+        align: salute ? 'center' : 'justify',
+        indent: salute || list ? 0 : 35,
+        lineGap: 2,
+      });
+      doc.moveDown(salute ? 0.7 : 0.35);
     }
-    doc.moveDown(1.2);
-    doc.font(font).fontSize(11).text(input.body, left, doc.y, { width });
 
     const tail = input.body.slice(-800);
     if (!/Разумов|Фоменко/i.test(tail)) {
-      doc.moveDown(2);
-      doc.text('Генеральный директор', left, doc.y, { width });
-      doc.moveDown(1.4);
-      doc.text('Н.Р. Разумов', left, doc.y, { width });
+      doc.moveDown(1.2);
+      const signY = doc.y;
+      doc.font(font).fontSize(14).text('Генеральный директор', left, signY, { width: width * 0.62 });
+      doc.text('Н.Р. Разумов', left, signY, { width, align: 'right' });
     }
 
     doc.end();

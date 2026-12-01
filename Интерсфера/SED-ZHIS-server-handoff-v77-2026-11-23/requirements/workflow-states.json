@@ -1,0 +1,145 @@
+{
+  "note": "Канонические состояния для серверной реализации. Отображаемые подписи соответствуют процессам v77; миграция прежних строк требует явного сопоставления.",
+  "work_order": {
+    "states": [
+      "draft",
+      "issued",
+      "inwork",
+      "completed",
+      "closed"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "to": "issued",
+        "actor": "techclerk",
+        "conditions": [
+          "address employee work due material_decision"
+        ],
+        "effects": [
+          "freeze_issued_payload",
+          "assign_number",
+          "issue_actual_materials"
+        ]
+      },
+      {
+        "from": "issued|inwork",
+        "to": "completed",
+        "actor": "techclerk",
+        "conditions": [
+          "issued_packet",
+          "result",
+          "signed_paper"
+        ],
+        "effects": [
+          "submitted_visit",
+          "result_on_engineer_review"
+        ]
+      },
+      {
+        "from": "completed",
+        "to": "closed",
+        "actor": "engineer",
+        "conditions": [
+          "approve_visit",
+          "checked_act",
+          "material_settlement",
+          "writeoff_if_required",
+          "signed_paper"
+        ],
+        "effects": [
+          "single_transaction",
+          "closed_history",
+          "clerk_queue_removed"
+        ]
+      }
+    ]
+  },
+  "work_visit": {
+    "states": [
+      "submitted",
+      "approved",
+      "rejected"
+    ],
+    "decisions": [
+      "complete",
+      "continue",
+      "extend"
+    ],
+    "approval_actor": "engineer",
+    "intake_actor": "techclerk",
+    "changes": [
+      "execution_kind",
+      "responsibility",
+      "due",
+      "paid_part"
+    ],
+    "original_order_immutable": true
+  },
+  "paid_request": {
+    "independent_facts": [
+      "agreement",
+      "execution",
+      "documentary_payment"
+    ],
+    "finished_when": "all linked orders closed AND agreement exists AND remaining == 0",
+    "unagreed_balance": null,
+    "post_visit_conversion": "existing order and issued packet retained"
+  },
+  "correspondence": {
+    "states": [
+      "registered",
+      "assigned",
+      "project_submitted",
+      "revision",
+      "preparing",
+      "awaiting_signature",
+      "signed",
+      "dispatch_queued",
+      "sent",
+      "delivery_failed",
+      "closed",
+      "cancelled"
+    ],
+    "manual_channels": [
+      "russian_post",
+      "hand_delivery"
+    ],
+    "email_delivery": "SMTP accepted is sent; delivered needs separate evidence; bounce reopens control"
+  },
+  "internal_request": {
+    "states": [
+      "draft",
+      "sent",
+      "inwork",
+      "reply_submitted",
+      "revision",
+      "accepted",
+      "cancelled"
+    ],
+    "review_actor": "initiator"
+  },
+  "readiness": {
+    "states": [
+      "preparing",
+      "collecting_documents",
+      "submitted",
+      "revision",
+      "passport_received",
+      "handed_over"
+    ],
+    "passport_requires_file": true
+  },
+  "stock": {
+    "operations": [
+      "receipt",
+      "issue",
+      "return",
+      "use",
+      "writeoff",
+      "reversal"
+    ],
+    "initial_balance": "explicit opening receipt with basis",
+    "no_negative_balances": true
+  }
+}

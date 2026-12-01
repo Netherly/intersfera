@@ -1,0 +1,31 @@
+
+#directorMetrics button.v49-stat,#engineerMetrics button.v49-stat,#clerkMetrics button.v49-stat{
+  display:block;width:100%;min-width:0;text-align:left;height:100%;border:1px solid #dce5df;
+  border-radius:10px;background:#fff;color:#203a32;padding:16px;box-shadow:none;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+#directorMetrics button.v49-stat:hover,#engineerMetrics button.v49-stat:hover,#clerkMetrics button.v49-stat:hover,
+#directorMetrics button.v49-stat:focus-visible,#engineerMetrics button.v49-stat:focus-visible,#clerkMetrics button.v49-stat:focus-visible{
+  background:#eaf4eb;border-color:#326d52;outline:2px solid #326d52;outline-offset:1px;
+}
+.v49-stat .v49-stat-label{display:block;font-size:14px;line-height:1.35;min-height:2em}
+.v49-stat strong{display:block;font-size:28px;margin:8px 0 3px}
+.v49-stat .v49-open-hint{display:block;color:#326d52;font-size:12px;font-weight:600}
+.v49-drill{display:none;background:#f7faf7;border:1px solid #bdcec4;border-radius:12px;padding:16px;margin:12px 0 22px}
+.v49-drill:not([hidden]){display:block}
+.v49-drill-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.v49-drill-head h3{font-size:18px;margin:0}
+.v49-drill-notice{color:#596e64;font-size:13px;margin:0 0 10px}
+.v49-drill-list{display:grid;gap:8px;max-height:430px;overflow:auto}
+.v49-drill-entry{border:1px solid #dce5df;border-radius:8px;background:#fff;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px}
+.v49-drill-entry button{flex:0 0 auto}
+.v49-drill-entry[role=button]{cursor:pointer}
+.v49-drill-entry[role=button]:hover,.v49-drill-entry[role=button]:focus-visible{background:#eaf4eb;border-color:#326d52;outline:1px solid #326d52}
+.v49-drill-desc{min-width:0;overflow-wrap:anywhere}
+.v49-drill-desc b{display:block;font-size:14px}
+.v49-drill-desc small{display:block;color:#596e64;font-size:12px;margin-top:3px}
+#directorRows tr:has([data-director-key]),#engineerRows tr:has([data-engineer-open]),#clerkRows tr:has([data-clerk-task]),
+#directorMaterialsRows tr:has([data-mr-view]),#engineerMaterialsRows tr:has([data-mr-view]){cursor:pointer}
+#directorRows tr:has([data-director-key]):hover,#engineerRows tr:has([data-engineer-open]):hover,#clerkRows tr:has([data-clerk-task]):hover,
+#directorMaterialsRows tr:has([data-mr-view]):hover,#engineerMaterialsRows tr:has([data-mr-view]):hover{background:#eaf4eb}
+@media print{.v49-drill,.v49-open-hint{display:none!important}}

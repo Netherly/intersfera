@@ -1,0 +1,227 @@
+{
+  "release": "v77",
+  "source_sha256": "f2a4e1c5e7a145c53b0480071dad38dad4852092cfd0220d544a9c14ea9d4b6f",
+  "technical_scripts": [
+    {
+      "index": 0,
+      "path": "source/technical/scripts/script-00.js",
+      "bytes": 1246381,
+      "description": "Approved execution amendments are separate from the issued order and its packet."
+    },
+    {
+      "index": 1,
+      "path": "source/technical/scripts/script-01.js",
+      "bytes": 11526,
+      "description": "Compact order workspace. Existing accounting and validation remain authoritative."
+    },
+    {
+      "index": 2,
+      "path": "source/technical/scripts/script-02.js",
+      "bytes": 7034,
+      "description": "Consolidated close: one receipt by warehouse, one atomic approval by engineer."
+    },
+    {
+      "index": 3,
+      "path": "source/technical/scripts/script-03.js",
+      "bytes": 13388,
+      "description": "v17: read-only operational control for the chief engineer."
+    },
+    {
+      "index": 4,
+      "path": "source/technical/scripts/script-04.js",
+      "bytes": 14764,
+      "description": "Next action follows actual handover and pending results; reading never issues a packet."
+    },
+    {
+      "index": 5,
+      "path": "source/technical/scripts/script-05.js",
+      "bytes": 10624,
+      "description": "v19: Role navigation and read-only executive workspace."
+    },
+    {
+      "index": 6,
+      "path": "source/technical/scripts/script-06.js",
+      "bytes": 22180,
+      "description": "v20: Purchase requisitions for work materials, created by the chief engineer and viewed/printed by management."
+    },
+    {
+      "index": 7,
+      "path": "source/technical/scripts/script-07.js",
+      "bytes": 29661,
+      "description": "v24: Edit ADS classification inline in the Kind column. Orders, acts and paid cases remain linked."
+    },
+    {
+      "index": 8,
+      "path": "source/technical/scripts/script-08.js",
+      "bytes": 18774,
+      "description": "v26. Unified ADS/order visibility and a single work-order workspace."
+    },
+    {
+      "index": 9,
+      "path": "source/technical/scripts/script-09.js",
+      "bytes": 11258,
+      "description": "v27 · A single source for order details and a compact executor packet."
+    },
+    {
+      "index": 10,
+      "path": "source/technical/scripts/script-10.js",
+      "bytes": 8907,
+      "description": "v28: two unsigned field copies of the works-completion act travel with the technician."
+    },
+    {
+      "index": 11,
+      "path": "source/technical/scripts/script-11.js",
+      "bytes": 30591,
+      "description": "Receipt of a paper act, engineer review and order closure are independent facts."
+    },
+    {
+      "index": 12,
+      "path": "source/technical/scripts/script-12.js",
+      "bytes": 9437,
+      "description": "v30: One internal SED status derived from work-order stages, never a write-back to ADS."
+    },
+    {
+      "index": 13,
+      "path": "source/technical/scripts/script-13.js",
+      "bytes": 17744,
+      "description": "v31. One acceptance by the exploitation clerk and one review by the chief engineer."
+    },
+    {
+      "index": 14,
+      "path": "source/technical/scripts/script-14.js",
+      "bytes": 4616,
+      "description": "v32. Prevent offering issuance of incomplete work orders; make the missing task editable."
+    },
+    {
+      "index": 15,
+      "path": "source/technical/scripts/script-15.js",
+      "bytes": 8746,
+      "description": "v33: Make workflow validation/errors readable INSIDE modal windows."
+    },
+    {
+      "index": 16,
+      "path": "source/technical/scripts/script-16.js",
+      "bytes": 8258,
+      "description": "v34: Direct issuance navigation from the unified order card and the intake dialog."
+    },
+    {
+      "index": 17,
+      "path": "source/technical/scripts/script-17.js",
+      "bytes": 10293,
+      "description": "v35 — two clear actions in the executor's paper packet: Print and Handed to executor."
+    },
+    {
+      "index": 18,
+      "path": "source/technical/scripts/script-18.js",
+      "bytes": 21732,
+      "description": "v36: clickable document KPIs and an auditable performance report for the exploitation clerk."
+    },
+    {
+      "index": 19,
+      "path": "source/technical/scripts/script-19.js",
+      "bytes": 4248,
+      "description": "v37: require an explanation for a past-due order at the ONE clerk intake."
+    },
+    {
+      "index": 20,
+      "path": "source/technical/scripts/script-20.js",
+      "bytes": 20732,
+      "description": "v38: a single accountable paid-work process, using the existing ADS, order and payment data."
+    },
+    {
+      "index": 21,
+      "path": "source/technical/scripts/script-21.js",
+      "bytes": 8251,
+      "description": "v39: paid work type in the order and clear, role-restricted manual approvals."
+    },
+    {
+      "index": 22,
+      "path": "source/technical/scripts/script-22.js",
+      "bytes": 13749,
+      "description": "v40: paid work can be processed in its own section without switching tabs."
+    },
+    {
+      "index": 23,
+      "path": "source/technical/scripts/script-23.js",
+      "bytes": 35696,
+      "description": "v41: cross-section final QA — reconcile historic paid/order links, correctly aggregate"
+    },
+    {
+      "index": 24,
+      "path": "source/technical/scripts/script-24.js",
+      "bytes": 1013,
+      "description": "--- v44: one warehouse action button, read-only movement filtering ---"
+    },
+    {
+      "index": 25,
+      "path": "source/technical/scripts/script-25.js",
+      "bytes": 22033,
+      "description": "--- v46: simplified warehouse intake, issue, and return ---"
+    },
+    {
+      "index": 26,
+      "path": "source/technical/scripts/script-26.js",
+      "bytes": 18104,
+      "description": "--- v48: accountable warehouse corrections + approved procurement deliveries ---"
+    },
+    {
+      "index": 27,
+      "path": "source/technical/scripts/script-27.js",
+      "bytes": 11171,
+      "description": "Reuse the existing KPI engine. Only the three role dashboards become interactive."
+    },
+    {
+      "index": 28,
+      "path": "source/technical/scripts/script-28.js",
+      "bytes": 2517,
+      "description": "Direct intake shares the existing paid calculation, order, paper act and payment flow."
+    },
+    {
+      "index": 29,
+      "path": "source/technical/scripts/script-29.js",
+      "bytes": 21322,
+      "description": "The old material suggestion treats every non-extension as completion; keep remaining stock in place on continuation."
+    },
+    {
+      "index": 30,
+      "path": "source/technical/scripts/script-30.js",
+      "bytes": 2903,
+      "description": "Код прототипа"
+    },
+    {
+      "index": 31,
+      "path": "source/technical/scripts/script-31.js",
+      "bytes": 2023,
+      "description": "Код прототипа"
+    },
+    {
+      "index": 32,
+      "path": "source/technical/scripts/script-32.js",
+      "bytes": 18487,
+      "description": "Independent facts: agreement, execution and documentary payment."
+    },
+    {
+      "index": 33,
+      "path": "source/technical/scripts/script-33.js",
+      "bytes": 2209,
+      "description": "Keep dashboard, open order card and packet dialog on the same next step."
+    }
+  ],
+  "styles": [
+    "source/technical/styles/style-00.css",
+    "source/technical/styles/style-01.css",
+    "source/technical/styles/style-02.css",
+    "source/technical/styles/style-03.css",
+    "source/technical/styles/style-04.css",
+    "source/technical/styles/style-05.css",
+    "source/technical/styles/style-06.css",
+    "source/technical/styles/style-07.css",
+    "source/technical/styles/style-08.css"
+  ],
+  "local_storage_keys": [
+    "zhis-unified-demo-v51-1",
+    "sed-zhis-to-demo-2"
+  ],
+  "attachment_store": "IndexedDB zhis-sed-document-files",
+  "note": "Это исходники автономного прототипа. Реализация серверных сервисов в этот код не входит."
+}

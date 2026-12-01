@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { asyncHandler } from '../lib/asyncHandler.js';
 import { contentDisposition, safeOriginalName } from '../lib/fileName.js';
 import { upload, uploadErrorMessage } from '../lib/upload.js';
-import { requireAuth, requirePermission, requireSuperAdmin } from '../middleware/auth.js';
+import { requireAuth, requireDepartment, requirePermission, requireSuperAdmin } from '../middleware/auth.js';
 import {
   FILE_KINDS,
   checkReplySchema,
@@ -28,7 +28,7 @@ import { checkReply, generateReplyPdf, sendReplyFile } from '../services/replyFl
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireAuth, requireDepartment('appeals'));
 
 function queryStrings(query: Record<string, unknown>): Record<string, string> {
   const out: Record<string, string> = {};

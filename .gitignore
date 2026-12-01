@@ -20,3 +20,4 @@ npm-debug.log*
 
 backend/prisma/*.db
 backend/uploads/
+backend/backups/

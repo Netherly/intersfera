@@ -7,9 +7,13 @@ import usersRouter from './routes/users.js';
 import rolesRouter from './routes/roles.js';
 import appealsRouter from './routes/appeals.js';
 import categoriesRouter from './routes/categories.js';
+import addresseesRouter from './routes/addressees.js';
 import materialsRouter from './routes/materials.js';
 import dashboardRouter from './routes/dashboard.js';
 import mailRouter from './routes/mail.js';
+import historyRouter from './routes/history.js';
+import accessRouter from './routes/access.js';
+import officeRouter from './routes/office.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -38,9 +42,13 @@ export function createApp() {
   app.use('/api/roles', rolesRouter);
   app.use('/api/appeals', appealsRouter);
   app.use('/api/categories', categoriesRouter);
+  app.use('/api/addressees', addresseesRouter);
   app.use('/api/materials', materialsRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/mail', mailRouter);
+  app.use('/api/history', historyRouter);
+  app.use('/api/access', accessRouter);
+  app.use('/api/office', officeRouter);
 
   app.use(errorHandler);
 

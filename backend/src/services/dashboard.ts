@@ -27,7 +27,7 @@ function label(value: string): string {
 }
 
 function scoped(actor: AppealActor, extra: Prisma.AppealWhereInput = {}): Prisma.AppealWhereInput {
-  return { AND: [appealVisibilityWhere(actor), extra] };
+  return { AND: [appealVisibilityWhere(actor), { direction: 'incoming' }, extra] };
 }
 
 export async function getDashboard(actor: AppealActor) {
@@ -37,7 +37,8 @@ export async function getDashboard(actor: AppealActor) {
   const horizonDate = parseDateOnly(horizon);
   const open = { status: { not: CLOSED } };
 
-  const [total, unassigned, overdue, byStatus, bySender, byCategory, fresh, deadlines] = await Promise.all([
+  const [outgoing, total, unassigned, overdue, byStatus, bySender, byCategory, fresh, deadlines] = await Promise.all([
+    prisma.appeal.count({ where: { AND: [appealVisibilityWhere(actor), { direction: 'outgoing' }] } }),
     prisma.appeal.count({ where: scoped(actor) }),
     prisma.appeal.count({ where: scoped(actor, { assignee_id: null, ...open }) }),
     prisma.appeal.count({
@@ -71,6 +72,7 @@ export async function getDashboard(actor: AppealActor) {
 
   return {
     total,
+    outgoing,
     unassigned,
     overdue,
     by_status: [

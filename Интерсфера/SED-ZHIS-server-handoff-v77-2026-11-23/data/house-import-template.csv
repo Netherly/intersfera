@@ -1,0 +1,2 @@
+﻿external_house_id;address;aliases;resident_position;readiness_position;status
+DEMO-H-001;Демонстрационный дом № 1;Демо дом 1;resident_1;readiness_engineer;demo_only

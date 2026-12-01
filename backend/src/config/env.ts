@@ -40,6 +40,8 @@ export const env = {
     user: process.env.IMAP_USER ?? '',
     password: process.env.IMAP_PASSWORD ?? '',
     folder: process.env.IMAP_FOLDER ?? 'INBOX',
+    siteFolder: process.env.IMAP_SITE_FOLDER ?? 'Обращения с сайта',
+    sentFolder: process.env.IMAP_SENT_FOLDER ?? '',
     subject: process.env.IMAP_SUBJECT ?? '',
   },
 };

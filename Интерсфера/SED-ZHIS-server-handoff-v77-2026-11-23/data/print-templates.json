@@ -1,0 +1,353 @@
+[
+  {
+    "id": "order",
+    "title": "Заказ-наряд",
+    "source": "Новая форма ЖИС ТО — проект для согласования",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Дата",
+        "type": "date"
+      },
+      {
+        "key": "address",
+        "label": "Адрес",
+        "type": "text"
+      },
+      {
+        "key": "employee",
+        "label": "Исполнитель и должность",
+        "type": "text"
+      },
+      {
+        "key": "work",
+        "label": "Задание",
+        "type": "textarea"
+      },
+      {
+        "key": "due",
+        "label": "Срок выполнения",
+        "type": "date"
+      },
+      {
+        "key": "materials",
+        "label": "Планируемые материалы",
+        "type": "textarea"
+      },
+      {
+        "key": "notes",
+        "label": "Условия и примечания",
+        "type": "textarea"
+      }
+    ],
+    "tables": []
+  },
+  {
+    "id": "completion",
+    "title": "Акт выполненных работ",
+    "source": "Акт выполненных работ.docx",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Дата документа",
+        "type": "date"
+      },
+      {
+        "key": "address",
+        "label": "Адрес дома и помещения",
+        "type": "text"
+      },
+      {
+        "key": "owner",
+        "label": "Собственник или представитель",
+        "type": "text"
+      },
+      {
+        "key": "employee",
+        "label": "Представитель УК и должность",
+        "type": "text"
+      },
+      {
+        "key": "notes",
+        "label": "Примечания",
+        "type": "textarea"
+      }
+    ],
+    "tables": [
+      {
+        "key": "works",
+        "title": "Выполненные работы",
+        "columns": [
+          "Наименование выполненных работ",
+          "Место выполнения",
+          "Дата",
+          "Расход материала",
+          "Представитель МКД"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "request_completion",
+    "title": "Акт выполнения заявки",
+    "source": "Образцы актов.pdf — страница 2",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Дата документа",
+        "type": "date"
+      },
+      {
+        "key": "address",
+        "label": "Адрес дома и помещения",
+        "type": "text"
+      },
+      {
+        "key": "owner",
+        "label": "Собственник или представитель",
+        "type": "text"
+      },
+      {
+        "key": "employee",
+        "label": "Представитель УК и должность",
+        "type": "text"
+      },
+      {
+        "key": "time",
+        "label": "Время выполнения",
+        "type": "text"
+      },
+      {
+        "key": "work",
+        "label": "Задание из заявки",
+        "type": "textarea"
+      },
+      {
+        "key": "result",
+        "label": "Выполнено или не выполнено и результат",
+        "type": "textarea"
+      },
+      {
+        "key": "remarks",
+        "label": "Замечания собственника",
+        "type": "textarea"
+      }
+    ],
+    "tables": []
+  },
+  {
+    "id": "meter",
+    "title": "Акт осмотра и снятия показаний ИПУ",
+    "source": "АКТ_осмотра,_допуска_в_эксплуатацию,_снятия_показаний_шаблон_НОВЫЙ.doc; Образцы актов.pdf — страница 3",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Дата документа",
+        "type": "date"
+      },
+      {
+        "key": "address",
+        "label": "Адрес дома и помещения",
+        "type": "text"
+      },
+      {
+        "key": "owner",
+        "label": "Собственник или представитель",
+        "type": "text"
+      },
+      {
+        "key": "employee",
+        "label": "Представитель УК и должность",
+        "type": "text"
+      },
+      {
+        "key": "purpose",
+        "label": "Действие: осмотр, контрольный съём или допуск",
+        "type": "text"
+      },
+      {
+        "key": "decision",
+        "label": "Результат осмотра и решение о допуске",
+        "type": "textarea"
+      },
+      {
+        "key": "admission_date",
+        "label": "Дата допуска, если применимо",
+        "type": "date"
+      },
+      {
+        "key": "notes",
+        "label": "Особые отметки и примечания",
+        "type": "textarea"
+      }
+    ],
+    "tables": [
+      {
+        "key": "meters",
+        "title": "Приборы учёта",
+        "columns": [
+          "Ресурс и тип прибора",
+          "Заводской номер",
+          "Показание при осмотре",
+          "Наличие и номер пломбы"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "replacement",
+    "title": "Акт замены индивидуальных приборов учёта",
+    "source": "Образцы актов.pdf — страница 4",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Дата документа",
+        "type": "date"
+      },
+      {
+        "key": "address",
+        "label": "Адрес дома и помещения",
+        "type": "text"
+      },
+      {
+        "key": "owner",
+        "label": "Собственник или представитель",
+        "type": "text"
+      },
+      {
+        "key": "employee",
+        "label": "Представитель УК и должность",
+        "type": "text"
+      },
+      {
+        "key": "decision",
+        "label": "Соответствие приборов и решение о вводе",
+        "type": "textarea"
+      },
+      {
+        "key": "admission_date",
+        "label": "Дата ввода в эксплуатацию",
+        "type": "date"
+      },
+      {
+        "key": "remarks",
+        "label": "Замечания по работам",
+        "type": "textarea"
+      }
+    ],
+    "tables": [
+      {
+        "key": "meters",
+        "title": "Демонтированные и установленные приборы",
+        "columns": [
+          "Ресурс ХВС или ГВС",
+          "Демонтированный: тип / номер / показание",
+          "Установленный: тип / номер / показание",
+          "Старая пломба и состояние",
+          "Новая пломба и состояние"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inspection",
+    "title": "Акт осмотра",
+    "source": "Акт осмотра затоп (шаблон).doc",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Дата",
+        "type": "date"
+      },
+      {
+        "key": "time",
+        "label": "Время",
+        "type": "text"
+      },
+      {
+        "key": "address",
+        "label": "Адрес",
+        "type": "text"
+      },
+      {
+        "key": "commission",
+        "label": "Комиссия: должности и ФИО",
+        "type": "textarea"
+      },
+      {
+        "key": "object",
+        "label": "Объект осмотра",
+        "type": "textarea"
+      },
+      {
+        "key": "purpose",
+        "label": "Цель осмотра",
+        "type": "textarea"
+      },
+      {
+        "key": "result",
+        "label": "Результат осмотра",
+        "type": "textarea"
+      }
+    ],
+    "tables": []
+  },
+  {
+    "id": "flood",
+    "title": "Акт осмотра помещения при заливе",
+    "source": "АКТ о заливе (шаблон).docx; Образцы актов.pdf — страница 5",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Дата документа",
+        "type": "date"
+      },
+      {
+        "key": "address",
+        "label": "Адрес дома и помещения",
+        "type": "text"
+      },
+      {
+        "key": "owner",
+        "label": "Собственник или представитель",
+        "type": "text"
+      },
+      {
+        "key": "employee",
+        "label": "Представитель УК и должность",
+        "type": "text"
+      },
+      {
+        "key": "object",
+        "label": "Обследованное помещение и номер",
+        "type": "text"
+      },
+      {
+        "key": "origin",
+        "label": "Предполагаемое место источника залива, этаж, адрес",
+        "type": "textarea"
+      },
+      {
+        "key": "damage",
+        "label": "Выявленные повреждения",
+        "type": "textarea"
+      },
+      {
+        "key": "cause",
+        "label": "Установленная причина или отметка, что причина не установлена",
+        "type": "textarea"
+      },
+      {
+        "key": "agreement",
+        "label": "Согласие, возражения или отказ от подписи",
+        "type": "textarea"
+      },
+      {
+        "key": "participants",
+        "label": "Присутствовавшие: ФИО и роли",
+        "type": "textarea"
+      }
+    ],
+    "tables": []
+  }
+]

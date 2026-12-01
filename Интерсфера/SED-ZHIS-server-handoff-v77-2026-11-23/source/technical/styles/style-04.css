@@ -1,0 +1,2 @@
+
+.v57-paid-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.v57-paid-intake{padding:14px 16px;margin:14px 0;border:1px solid #d5e1d8;border-radius:9px;background:#f7faf7}.v57-paid-intake label{display:block;max-width:360px}.v57-paid-intake select{width:100%;margin-top:5px}.v57-paid-intake[hidden]{display:none!important}@media(max-width:700px){.v57-paid-actions{width:100%}.v57-paid-actions button{flex:1}}

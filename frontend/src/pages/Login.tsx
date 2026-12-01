@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
+import { getApiError } from '@/lib/format';
 
 export function Login() {
   const { login } = useAuth();
@@ -16,9 +17,9 @@ export function Login() {
     setBusy(true);
     try {
       await login(loginValue, password);
-      navigate('/appeals');
-    } catch {
-      setError('Неверный логин или пароль');
+      navigate('/');
+    } catch (err) {
+      setError(getApiError(err, 'Неверный логин или пароль'));
     } finally {
       setBusy(false);
     }
@@ -29,7 +30,7 @@ export function Login() {
       <form className="login-card" onSubmit={onSubmit}>
         <div className="login-card__brand">
           <img className="brand-mark brand-mark--lg" src="/logo.png" alt="" />
-          <div className="login-card__title">Интерсфера</div>
+          <div className="login-card__title">СЭД ЖИС</div>
         </div>
         {error && <div className="form-error">{error}</div>}
         <div className="field">
