@@ -34,7 +34,7 @@ const positionSchema = z.object({
   workplace: z.string(),
 });
 
-function read<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
+function read<S extends z.ZodTypeAny>(schema: S, body: unknown): z.output<S> {
   const parsed = schema.safeParse(body);
   if (!parsed.success) throw new AppError(400, parsed.error.issues[0]?.message ?? 'Проверьте поля');
   return parsed.data;
