@@ -34,7 +34,11 @@ const positionSchema = z.object({
   workplace: z.string(),
 });
 
-function read<S extends z.ZodTypeAny>(schema: S, body: unknown): z.output<S> {
+function read(schema: typeof positionSchema, body: unknown): z.output<typeof positionSchema>;
+function read(schema: typeof registerSchema, body: unknown): z.output<typeof registerSchema>;
+function read(schema: typeof approveSchema, body: unknown): z.output<typeof approveSchema>;
+function read(schema: typeof reasonSchema, body: unknown): z.output<typeof reasonSchema>;
+function read(schema: z.ZodTypeAny, body: unknown): unknown {
   const parsed = schema.safeParse(body);
   if (!parsed.success) throw new AppError(400, parsed.error.issues[0]?.message ?? 'Проверьте поля');
   return parsed.data;

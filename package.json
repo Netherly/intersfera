@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "vercel-build": "node scripts/vercel-build.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
   }
 }
